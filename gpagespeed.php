@@ -3,7 +3,7 @@
  * Plugin Name:       GPageSpeed
  * Plugin URI:        https://github.com/arramuse-lab/GPageSpeed
  * Description:       Search Engine Optimizations Assistant - Lightweight Your Website WordPress speed optimization plugin for Core Web Vitals, Google PageSpeed Insights, frontend minification, media optimization, and database hygiene , zero caching conflicts, for better rangking and make your website first page at Search Engine.
- * Version:           1.1.0
+ * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Komara
@@ -20,7 +20,7 @@ namespace GPageSpeed;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GPAGESPEED_VERSION', '1.1.0' );
+define( 'GPAGESPEED_VERSION', '1.0.0' );
 define( 'GPAGESPEED_FILE', __FILE__ );
 define( 'GPAGESPEED_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GPAGESPEED_URL', plugin_dir_url( __FILE__ ) );

@@ -4,7 +4,7 @@ Tags: performance, pagespeed, gtmetrix, core web vitals, webp
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,12 +49,11 @@ GPageSpeed does not collect visitor data or send plugin telemetry. When an admin
 
 == Changelog ==
 
-= 1.1.0 =
-* Full GTmetrix Recommendations & GTmetrix Features coverage: added LCP image preloading, missing image width/height CLS protection, lightweight YouTube facades, Delay non-critical third-party JS until user interaction, Inline small local CSS, Preconnect origins, WordPress bloat cleanup (oEmbed, frontend Dashicons, head tags), HTTP Keep-Alive, immutable Cache-Control & ETag `.htaccess` rules, and static asset CDN URL rewriting.
-* Upgraded PageSpeed & GTmetrix tab with Letter Grade (A-F), Performance & Structure scores, Real User CrUX Field Data (including INP), Page Weight & Waterfall Resource Summary, Official GTmetrix REST API v2.0 support (global test locations, connection throttling, ad blocking), 16-point live GTmetrix Recommendations Audit Matrix, Page Overview (Typical/Best/Worst), Historical SVG Trend Graph, Scheduled WP-Cron Monitoring, Regression Email Alerts, Weekly Digest, and 1-Click CSV Export.
-
 = 1.0.0 =
-* Initial release of GPageSpeed with clean modular PHP architecture, Search Console connect, Search Appearance SEO, XML Sitemap Generator, native WordPress Settings API dashboard, custom jet-speedometer icon, zero page-cache conflicts, zero REST API routes, and universal PHP GD/Imagick media optimization.
+* Initial release of GPageSpeed with clean modular PHP architecture, native WordPress Settings API dashboard, custom jet-speedometer icon, zero page-cache conflicts, zero REST API routes, and universal PHP GD/Imagick media optimization.
+* Includes Connect Your Site to Google Search Console (meta verification + self-hosted Google OAuth 2.0), Search Appearance & Technical SEO (smart-tag templates, live SERP preview, Schema.org `@graph` JSON-LD with BreadcrumbList, Open Graph, Twitter Cards, 5-plugin Auto-Yield), and XML Sitemap Generator (`/sitemap.xml`, Image Sitemaps, XSLT 1.0, `robots.txt`).
+* Full GTmetrix Recommendations coverage: LCP image preloading, missing image width/height CLS protection, lightweight YouTube facades, Delay non-critical third-party JS until user interaction, Inline small local CSS, Preconnect origins, WordPress bloat cleanup (emojis, oEmbed, frontend Dashicons, head tags), HTTP Keep-Alive, immutable Cache-Control & ETag `.htaccess` rules, and static asset CDN URL rewriting.
+* Full PageSpeed Insights & GTmetrix suite: Letter Grade (A-F), Performance & Structure scores, Real User CrUX Field Data (including INP), Page Weight & Waterfall Resource Summary, Official GTmetrix REST API v2.0 support (global test locations, connection throttling, ad blocking), 16-point live GTmetrix Recommendations Checklist, Page Overview (Typical/Best/Worst), Historical SVG Trend Graph, Scheduled WP-Cron Monitoring, Regression Email Alerts, Weekly Digest, and 1-Click CSV Export.
 
 == Resources ==
 

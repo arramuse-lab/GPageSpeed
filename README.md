@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.1.0-0052CC?style=flat-square" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/Version-1.0.0-0052CC?style=flat-square" alt="Version 1.0.0">
   <img src="https://img.shields.io/badge/WordPress-6.4%2B-0052CC?style=flat-square&logo=wordpress&logoColor=white" alt="WordPress 6.4+">
   <img src="https://img.shields.io/badge/PHP-7.4%2B-4F5B93?style=flat-square&logo=php&logoColor=white" alt="PHP 7.4+">
   <img src="https://img.shields.io/badge/GTmetrix%20%26%20CWV-Ready-0EA66C?style=flat-square" alt="GTmetrix and Core Web Vitals Ready">
