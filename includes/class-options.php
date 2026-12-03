@@ -1,0 +1,737 @@
+<?php
+/**
+ * Centralized options schema, sanitization, and JSON import/export for GPageSpeed.
+ *
+ * @package GPageSpeed
+ */
+
+namespace GPageSpeed;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Manages all GPageSpeed plugin configuration inside a single wp_options row.
+ */
+class Options {
+
+	/**
+	 * Runtime cache of loaded options.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	private static $cache = null;
+
+	/**
+	 * Return default configuration values.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function defaults() {
+		return array(
+			// Google Search Console & Webmaster Verification.
+			'gsc_verification_code'        => '',
+			'bing_verification_code'       => '',
+			'yandex_verification_code'     => '',
+			'pinterest_verification_code'  => '',
+			'baidu_verification_code'      => '',
+			'gsc_client_id'                => '',
+			'gsc_client_secret'            => '',
+			'gsc_property_url'             => '',
+
+			// Search Appearance (Technical SEO, Meta, Open Graph, Knowledge Graph).
+			'seo_enabled'                  => 1,
+			'seo_auto_yield'               => 1,
+			'seo_separator'                => '-',
+			'seo_home_title'               => '{site_title} {separator} {tagline}',
+			'seo_home_description'         => '{tagline}',
+			'seo_post_title'               => '{title} {separator} {site_title}',
+			'seo_post_description'         => '{excerpt}',
+			'seo_post_noindex'             => 0,
+			'seo_page_title'               => '{title} {separator} {site_title}',
+			'seo_page_description'         => '{excerpt}',
+			'seo_page_noindex'             => 0,
+			'seo_archive_title'            => '{archive_title} {separator} {site_title}',
+			'seo_archive_description'      => '{archive_description}',
+			'seo_noindex_categories'       => 0,
+			'seo_noindex_tags'             => 0,
+			'seo_noindex_author'           => 1,
+			'seo_noindex_date'             => 1,
+			'seo_noindex_search'           => 1,
+			'seo_open_graph'               => 1,
+			'seo_twitter_cards'            => 1,
+			'seo_default_social_image'     => '',
+			'seo_schema_enabled'           => 1,
+			'seo_kg_type'                  => 'Organization',
+			'seo_kg_name'                  => '',
+			'seo_kg_logo'                  => '',
+
+			// XML Sitemap Generator.
+			'sitemap_enabled'              => 1,
+			'sitemap_links_per_index'      => 1000,
+			'sitemap_post_types'           => array( 'post', 'page' ),
+			'sitemap_taxonomies'           => array( 'category', 'post_tag' ),
+			'sitemap_include_images'       => 1,
+			'sitemap_include_authors'      => 0,
+			'sitemap_exclude_post_ids'     => array(),
+			'sitemap_add_to_robots'        => 1,
+
+			// Environment.
+			'gzip_compression'             => 0,
+			'browser_caching'              => 0,
+			'enforce_https'                => 0,
+			'fix_insecure_content'         => 0,
+			'heartbeat_post'               => 60,
+			'heartbeat_dashboard'          => 60,
+			'heartbeat_frontend'           => 60,
+			'db_schedule_enabled'          => 0,
+			'db_delete_revisions'          => 0,
+			'db_delete_auto_drafts'        => 0,
+			'db_delete_trashed_posts'      => 0,
+			'db_delete_spam_comments'      => 0,
+			'db_delete_trash_comments'     => 0,
+			'db_delete_expired_transients' => 0,
+			'db_optimize_tables'           => 0,
+
+			// Frontend Optimization.
+			'minify_html'                  => 0,
+			'minify_html_exclude_urls'     => array(),
+			'minify_css'                   => 0,
+			'minify_css_exclude'           => array(),
+			'combine_css'                  => 0,
+			'combine_css_exclude'          => array(),
+			'preload_combined_css'         => 0,
+			'minify_js'                    => 0,
+			'minify_js_exclude'            => array(),
+			'combine_js'                   => 0,
+			'combine_js_exclude'           => array(),
+			'defer_js'                     => 0,
+			'defer_js_exclude'             => array( 'jquery-core', 'jquery-migrate' ),
+			'optimize_web_fonts'           => 0,
+			'fonts_preload_urls'           => array(),
+			'dns_prefetch_urls'            => array(),
+			'remove_query_strings'         => 0,
+			'disable_emojis'               => 0,
+
+			// Media Optimization.
+			'lazy_load_enabled'            => 0,
+			'lazy_load_images'             => 1,
+			'lazy_load_thumbnails'         => 1,
+			'lazy_load_gravatars'          => 1,
+			'lazy_load_widgets'            => 1,
+			'lazy_load_woocommerce'        => 1,
+			'lazy_load_iframes'            => 1,
+			'lazy_load_videos'             => 0,
+			'lazy_load_lcp_skip'           => 1,
+			'lazy_load_exclude_classes'    => array( 'no-lazy', 'skip-lazy', 'custom-logo' ),
+			'max_image_width'              => 2560,
+			'image_compression_level'      => 0,
+			'webp_enabled'                 => 0,
+			'webp_quality'                 => 80,
+			'webp_delivery_mode'           => 'picture',
+
+			// PageSpeed Insights (on-demand only).
+			'pagespeed_api_key'            => '',
+		);
+	}
+
+	/**
+	 * Fetch merged plugin options.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function all() {
+		if ( null !== self::$cache ) {
+			return self::$cache;
+		}
+
+		$saved = get_option( GPAGESPEED_OPTION_KEY, array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+
+		self::$cache = wp_parse_args( $saved, self::defaults() );
+		return self::$cache;
+	}
+
+	/**
+	 * Get a single option value.
+	 *
+	 * @param string $key     Option key.
+	 * @param mixed  $default Fallback value.
+	 * @return mixed
+	 */
+	public static function get( $key, $default = null ) {
+		$all = self::all();
+		if ( array_key_exists( $key, $all ) ) {
+			return $all[ $key ];
+		}
+		return $default;
+	}
+
+	/**
+	 * Check whether a boolean toggle option is enabled.
+	 *
+	 * @param string $key Option key.
+	 * @return bool
+	 */
+	public static function is_enabled( $key ) {
+		return ! empty( self::get( $key, 0 ) );
+	}
+
+	/**
+	 * Clear the in-memory cache after writes.
+	 */
+	public static function flush_cache() {
+		self::$cache = null;
+	}
+
+	/**
+	 * Extract clean verification token whether user pasted a full <meta ...> tag or just the code.
+	 *
+	 * @param mixed $raw User input.
+	 * @return string
+	 */
+	public static function extract_verification_token( $raw ) {
+		$val = stripslashes( trim( (string) $raw ) );
+		if ( '' === $val ) {
+			return '';
+		}
+
+		if ( preg_match( '/content\s*=\s*["\']([^"\']+)["\']/i', $val, $m ) ) {
+			$val = trim( $m[1] );
+		} elseif ( 0 === stripos( $val, 'google-site-verification=' ) ) {
+			$val = trim( substr( $val, strlen( 'google-site-verification=' ) ) );
+		}
+
+		$val = wp_strip_all_tags( $val );
+		return preg_replace( '/[^a-zA-Z0-9_\-\.\:]/', '', $val ) ?? '';
+	}
+
+	/**
+	 * Save sanitized options and sync side effects (.htaccess, cron, assets).
+	 *
+	 * @param mixed $raw Raw submitted input.
+	 * @return array<string, mixed>
+	 */
+	public static function sanitize( $raw ) {
+		$defaults = self::defaults();
+		$current  = self::all();
+		$input    = is_array( $raw ) ? $raw : array();
+
+		$tab          = isset( $input['_active_tab'] ) ? sanitize_key( (string) $input['_active_tab'] ) : 'all';
+		$clean        = $current;
+		$tab_fields   = self::get_fields_by_tab();
+		$allowed_keys = ( 'all' !== $tab && isset( $tab_fields[ $tab ] ) )
+			? $tab_fields[ $tab ]
+			: array_keys( $defaults );
+
+		$bool_keys = array(
+			'seo_enabled',
+			'seo_auto_yield',
+			'seo_post_noindex',
+			'seo_page_noindex',
+			'seo_noindex_categories',
+			'seo_noindex_tags',
+			'seo_noindex_author',
+			'seo_noindex_date',
+			'seo_noindex_search',
+			'seo_open_graph',
+			'seo_twitter_cards',
+			'seo_schema_enabled',
+			'sitemap_enabled',
+			'sitemap_include_images',
+			'sitemap_include_authors',
+			'sitemap_add_to_robots',
+			'gzip_compression',
+			'browser_caching',
+			'enforce_https',
+			'fix_insecure_content',
+			'db_schedule_enabled',
+			'db_delete_revisions',
+			'db_delete_auto_drafts',
+			'db_delete_trashed_posts',
+			'db_delete_spam_comments',
+			'db_delete_trash_comments',
+			'db_delete_expired_transients',
+			'db_optimize_tables',
+			'minify_html',
+			'minify_css',
+			'combine_css',
+			'preload_combined_css',
+			'minify_js',
+			'combine_js',
+			'defer_js',
+			'optimize_web_fonts',
+			'remove_query_strings',
+			'disable_emojis',
+			'lazy_load_enabled',
+			'lazy_load_images',
+			'lazy_load_thumbnails',
+			'lazy_load_gravatars',
+			'lazy_load_widgets',
+			'lazy_load_woocommerce',
+			'lazy_load_iframes',
+			'lazy_load_videos',
+			'webp_enabled',
+		);
+
+		$verification_keys = array(
+			'gsc_verification_code',
+			'bing_verification_code',
+			'yandex_verification_code',
+			'pinterest_verification_code',
+			'baidu_verification_code',
+		);
+
+		$text_keys = array(
+			'gsc_client_id',
+			'gsc_client_secret',
+			'seo_home_title',
+			'seo_home_description',
+			'seo_post_title',
+			'seo_post_description',
+			'seo_page_title',
+			'seo_page_description',
+			'seo_archive_title',
+			'seo_archive_description',
+			'seo_kg_name',
+			'pagespeed_api_key',
+		);
+
+		$url_keys = array(
+			'gsc_property_url',
+			'seo_default_social_image',
+			'seo_kg_logo',
+		);
+
+		$heartbeat_allowed = array( 0, 15, 30, 60, 90, 120 );
+		$width_allowed     = array( 0, 1600, 1920, 2048, 2560 );
+		$delivery_allowed  = array( 'picture', 'htaccess', 'none' );
+		$sep_allowed       = array( '-', '|', '•', '»', '—', '/' );
+
+		foreach ( $allowed_keys as $key ) {
+			if ( in_array( $key, $bool_keys, true ) ) {
+				$clean[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
+				continue;
+			}
+
+			if ( in_array( $key, $verification_keys, true ) ) {
+				$clean[ $key ] = self::extract_verification_token( $input[ $key ] ?? '' );
+				continue;
+			}
+
+			if ( in_array( $key, $text_keys, true ) ) {
+				$clean[ $key ] = isset( $input[ $key ] ) ? sanitize_text_field( trim( (string) $input[ $key ] ) ) : '';
+				continue;
+			}
+
+			if ( in_array( $key, $url_keys, true ) ) {
+				$raw_url = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
+				if ( 'gsc_property_url' === $key && 0 === strpos( $raw_url, 'sc-domain:' ) ) {
+					$clean[ $key ] = sanitize_text_field( $raw_url );
+				} else {
+					$clean[ $key ] = '' !== $raw_url ? esc_url_raw( $raw_url ) : '';
+				}
+				continue;
+			}
+
+			switch ( $key ) {
+				case 'seo_separator':
+					$val           = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '-';
+					$clean[ $key ] = in_array( $val, $sep_allowed, true ) ? $val : '-';
+					break;
+
+				case 'seo_kg_type':
+					$val           = isset( $input[ $key ] ) ? (string) $input[ $key ] : 'Organization';
+					$clean[ $key ] = in_array( $val, array( 'Organization', 'Person' ), true ) ? $val : 'Organization';
+					break;
+
+				case 'sitemap_links_per_index':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 1000;
+					$clean[ $key ] = max( 100, min( 5000, $val ) );
+					break;
+
+				case 'sitemap_post_types':
+				case 'sitemap_taxonomies':
+					$raw_arr       = isset( $input[ $key ] ) && is_array( $input[ $key ] ) ? $input[ $key ] : array();
+					$clean[ $key ] = array_values( array_unique( array_filter( array_map( 'sanitize_key', $raw_arr ) ) ) );
+					break;
+
+				case 'sitemap_exclude_post_ids':
+					$raw_ids = self::sanitize_list( $input[ $key ] ?? array(), 'token' );
+					$ids     = array();
+					foreach ( $raw_ids as $id_str ) {
+						$id_int = (int) $id_str;
+						if ( $id_int > 0 ) {
+							$ids[] = $id_int;
+						}
+					}
+					$clean[ $key ] = array_values( array_unique( $ids ) );
+					break;
+
+				case 'heartbeat_post':
+				case 'heartbeat_dashboard':
+				case 'heartbeat_frontend':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : (int) $defaults[ $key ];
+					$clean[ $key ] = in_array( $val, $heartbeat_allowed, true ) ? $val : (int) $defaults[ $key ];
+					break;
+
+				case 'max_image_width':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 2560;
+					$clean[ $key ] = in_array( $val, $width_allowed, true ) ? $val : 2560;
+					break;
+
+				case 'image_compression_level':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 0;
+					$clean[ $key ] = max( 0, min( 3, $val ) );
+					break;
+
+				case 'lazy_load_lcp_skip':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 1;
+					$clean[ $key ] = max( 0, min( 5, $val ) );
+					break;
+
+				case 'webp_quality':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 80;
+					$clean[ $key ] = max( 40, min( 100, $val ) );
+					break;
+
+				case 'webp_delivery_mode':
+					$val           = isset( $input[ $key ] ) ? sanitize_key( (string) $input[ $key ] ) : 'picture';
+					$clean[ $key ] = in_array( $val, $delivery_allowed, true ) ? $val : 'picture';
+					break;
+
+				case 'fonts_preload_urls':
+				case 'dns_prefetch_urls':
+				case 'minify_html_exclude_urls':
+					$clean[ $key ] = self::sanitize_list( $input[ $key ] ?? array(), 'url' );
+					break;
+
+				case 'minify_css_exclude':
+				case 'combine_css_exclude':
+				case 'minify_js_exclude':
+				case 'combine_js_exclude':
+				case 'defer_js_exclude':
+				case 'lazy_load_exclude_classes':
+					$clean[ $key ] = self::sanitize_list( $input[ $key ] ?? array(), 'token' );
+					break;
+			}
+		}
+
+		self::sync_side_effects( $current, $clean );
+		self::$cache = $clean;
+
+		return $clean;
+	}
+
+	/**
+	 * Map option keys to their respective Settings UI tab for safe partial saves.
+	 *
+	 * @return array<string, array<int, string>>
+	 */
+	public static function get_fields_by_tab() {
+		return array(
+			'search-console'    => array(
+				'gsc_verification_code',
+				'bing_verification_code',
+				'yandex_verification_code',
+				'pinterest_verification_code',
+				'baidu_verification_code',
+				'gsc_client_id',
+				'gsc_client_secret',
+				'gsc_property_url',
+			),
+			'search-appearance' => array(
+				'seo_enabled',
+				'seo_auto_yield',
+				'seo_separator',
+				'seo_home_title',
+				'seo_home_description',
+				'seo_post_title',
+				'seo_post_description',
+				'seo_post_noindex',
+				'seo_page_title',
+				'seo_page_description',
+				'seo_page_noindex',
+				'seo_archive_title',
+				'seo_archive_description',
+				'seo_noindex_categories',
+				'seo_noindex_tags',
+				'seo_noindex_author',
+				'seo_noindex_date',
+				'seo_noindex_search',
+				'seo_open_graph',
+				'seo_twitter_cards',
+				'seo_default_social_image',
+				'seo_schema_enabled',
+				'seo_kg_type',
+				'seo_kg_name',
+				'seo_kg_logo',
+			),
+			'sitemap'           => array(
+				'sitemap_enabled',
+				'sitemap_links_per_index',
+				'sitemap_post_types',
+				'sitemap_taxonomies',
+				'sitemap_include_images',
+				'sitemap_include_authors',
+				'sitemap_exclude_post_ids',
+				'sitemap_add_to_robots',
+			),
+			'environment'       => array(
+				'gzip_compression',
+				'browser_caching',
+				'enforce_https',
+				'fix_insecure_content',
+				'heartbeat_post',
+				'heartbeat_dashboard',
+				'heartbeat_frontend',
+				'db_schedule_enabled',
+				'db_delete_revisions',
+				'db_delete_auto_drafts',
+				'db_delete_trashed_posts',
+				'db_delete_spam_comments',
+				'db_delete_trash_comments',
+				'db_delete_expired_transients',
+				'db_optimize_tables',
+			),
+			'frontend'          => array(
+				'minify_html',
+				'minify_html_exclude_urls',
+				'minify_css',
+				'minify_css_exclude',
+				'combine_css',
+				'combine_css_exclude',
+				'preload_combined_css',
+				'minify_js',
+				'minify_js_exclude',
+				'combine_js',
+				'combine_js_exclude',
+				'defer_js',
+				'defer_js_exclude',
+				'optimize_web_fonts',
+				'fonts_preload_urls',
+				'dns_prefetch_urls',
+				'remove_query_strings',
+				'disable_emojis',
+			),
+			'media'             => array(
+				'lazy_load_enabled',
+				'lazy_load_images',
+				'lazy_load_thumbnails',
+				'lazy_load_gravatars',
+				'lazy_load_widgets',
+				'lazy_load_woocommerce',
+				'lazy_load_iframes',
+				'lazy_load_videos',
+				'lazy_load_lcp_skip',
+				'lazy_load_exclude_classes',
+				'max_image_width',
+				'image_compression_level',
+				'webp_enabled',
+				'webp_quality',
+				'webp_delivery_mode',
+			),
+			'pagespeed'         => array(
+				'pagespeed_api_key',
+			),
+		);
+	}
+
+	/**
+	 * Sanitize textarea/array line lists.
+	 *
+	 * @param mixed  $value Raw string (newline/comma separated) or array.
+	 * @param string $mode  'url' or 'token'.
+	 * @return array<int, string>
+	 */
+	public static function sanitize_list( $value, $mode = 'token' ) {
+		if ( is_string( $value ) ) {
+			$items = preg_split( '/[\r\n,]+/', $value ) ?: array();
+		} elseif ( is_array( $value ) ) {
+			$items = $value;
+		} else {
+			return array();
+		}
+
+		$result = array();
+		foreach ( $items as $item ) {
+			if ( ! is_scalar( $item ) ) {
+				continue;
+			}
+
+			$item = trim( wp_strip_all_tags( (string) $item ) );
+			if ( '' === $item ) {
+				continue;
+			}
+
+			if ( 'url' === $mode ) {
+				$item = preg_replace( '/[\s"\'<>`]/', '', $item ) ?? '';
+			} else {
+				$item = preg_replace( '/[^a-zA-Z0-9_\-\.\/]/', '', $item ) ?? '';
+			}
+
+			if ( '' !== $item ) {
+				$result[] = $item;
+			}
+		}
+
+		return array_values( array_unique( $result ) );
+	}
+
+	/**
+	 * Synchronize .htaccess rules, cron schedules, and generated assets on option change.
+	 *
+	 * @param array<string, mixed> $old Previous options.
+	 * @param array<string, mixed> $new New options.
+	 */
+	private static function sync_side_effects( $old, $new ) {
+		if ( (int) $old['gzip_compression'] !== (int) $new['gzip_compression'] ) {
+			Htaccess::toggle_block( 'gzip', ! empty( $new['gzip_compression'] ) );
+		}
+
+		if ( (int) $old['browser_caching'] !== (int) $new['browser_caching'] ) {
+			Htaccess::toggle_block( 'browser_caching', ! empty( $new['browser_caching'] ) );
+		}
+
+		if ( (int) $old['enforce_https'] !== (int) $new['enforce_https'] ) {
+			Htaccess::toggle_block( 'https', ! empty( $new['enforce_https'] ) );
+		}
+
+		$old_webp_ht = ! empty( $old['webp_enabled'] ) && 'htaccess' === $old['webp_delivery_mode'];
+		$new_webp_ht = ! empty( $new['webp_enabled'] ) && 'htaccess' === $new['webp_delivery_mode'];
+		if ( $old_webp_ht !== $new_webp_ht ) {
+			Htaccess::toggle_block( 'webp', $new_webp_ht );
+		}
+
+		if ( ! empty( $new['db_schedule_enabled'] ) ) {
+			if ( ! wp_next_scheduled( 'gpagespeed_db_maintenance_cron' ) ) {
+				wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'gpagespeed_db_maintenance_cron' );
+			}
+		} else {
+			wp_clear_scheduled_hook( 'gpagespeed_db_maintenance_cron' );
+		}
+
+		$asset_keys = array(
+			'minify_css',
+			'minify_css_exclude',
+			'combine_css',
+			'combine_css_exclude',
+			'minify_js',
+			'minify_js_exclude',
+			'combine_js',
+			'combine_js_exclude',
+		);
+
+		foreach ( $asset_keys as $k ) {
+			if ( ( $old[ $k ] ?? null ) !== ( $new[ $k ] ?? null ) ) {
+				Assets_Store::purge_all( false );
+				break;
+			}
+		}
+	}
+
+	/**
+	 * Export current settings as portable JSON (excluding sensitive credentials by default).
+	 *
+	 * @param bool $include_secrets Whether to include API keys / OAuth secrets.
+	 * @return string
+	 */
+	public static function export_json( $include_secrets = false ) {
+		$data = self::all();
+		if ( ! $include_secrets ) {
+			$data['pagespeed_api_key'] = '';
+			$data['gsc_client_secret'] = '';
+		}
+
+		$payload = array(
+			'plugin'   => 'gpagespeed',
+			'version'  => GPAGESPEED_VERSION,
+			'exported' => gmdate( 'c' ),
+			'settings' => $data,
+		);
+
+		return (string) wp_json_encode( $payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+	}
+
+	/**
+	 * Import settings from a JSON string.
+	 *
+	 * @param string $json Raw JSON string.
+	 * @return bool True on success, false on invalid JSON.
+	 */
+	public static function import_json( $json ) {
+		$decoded = json_decode( (string) $json, true );
+		if ( ! is_array( $decoded ) || JSON_ERROR_NONE !== json_last_error() ) {
+			return false;
+		}
+
+		$settings = isset( $decoded['settings'] ) && is_array( $decoded['settings'] )
+			? $decoded['settings']
+			: $decoded;
+
+		$settings['_active_tab'] = 'all';
+		$clean                   = self::sanitize( $settings );
+
+		update_option( GPAGESPEED_OPTION_KEY, $clean, false );
+		self::flush_cache();
+
+		return true;
+	}
+
+	/**
+	 * Count active optimization & SEO features for dashboard overview.
+	 *
+	 * @return array<string, array{active:int,total:int}>
+	 */
+	public static function get_summary_counts() {
+		$opts = self::all();
+
+		$seo_active = (int) ( ! empty( $opts['gsc_verification_code'] ) || Search_Console::is_oauth_connected() )
+			+ (int) ! empty( $opts['seo_enabled'] )
+			+ (int) ! empty( $opts['seo_open_graph'] )
+			+ (int) ! empty( $opts['seo_schema_enabled'] )
+			+ (int) ! empty( $opts['sitemap_enabled'] );
+
+		$env_active = (int) ! empty( $opts['gzip_compression'] )
+			+ (int) ! empty( $opts['browser_caching'] )
+			+ (int) ! empty( $opts['enforce_https'] )
+			+ (int) ( (int) $opts['heartbeat_dashboard'] !== 60 || (int) $opts['heartbeat_frontend'] !== 60 || (int) $opts['heartbeat_post'] !== 60 )
+			+ (int) ! empty( $opts['db_schedule_enabled'] );
+
+		$fe_active = (int) ! empty( $opts['minify_html'] )
+			+ (int) ! empty( $opts['minify_css'] )
+			+ (int) ! empty( $opts['combine_css'] )
+			+ (int) ! empty( $opts['minify_js'] )
+			+ (int) ! empty( $opts['combine_js'] )
+			+ (int) ! empty( $opts['defer_js'] )
+			+ (int) ! empty( $opts['optimize_web_fonts'] )
+			+ (int) ! empty( $opts['dns_prefetch_urls'] )
+			+ (int) ! empty( $opts['remove_query_strings'] )
+			+ (int) ! empty( $opts['disable_emojis'] );
+
+		$media_active = (int) ! empty( $opts['lazy_load_enabled'] )
+			+ (int) ( (int) $opts['max_image_width'] > 0 && (int) $opts['max_image_width'] < 2560 )
+			+ (int) ( (int) $opts['image_compression_level'] > 0 )
+			+ (int) ! empty( $opts['webp_enabled'] );
+
+		return array(
+			'seo'         => array(
+				'active' => $seo_active,
+				'total'  => 5,
+			),
+			'environment' => array(
+				'active' => $env_active,
+				'total'  => 5,
+			),
+			'frontend'    => array(
+				'active' => $fe_active,
+				'total'  => 10,
+			),
+			'media'       => array(
+				'active' => $media_active,
+				'total'  => 4,
+			),
+		);
+	}
+}
