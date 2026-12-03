@@ -35,7 +35,7 @@ $gps_category_cards = array(
 	array(
 		'tab'    => 'environment',
 		'title'  => __( 'Environment', 'gpagespeed' ),
-		'desc'   => __( 'GZIP, Browser Caching, Heartbeat API, Database hygiene, and HTTPS.', 'gpagespeed' ),
+		'desc'   => __( 'GZIP, Browser Caching (Immutable/ETag), Keep-Alive, CDN, Heartbeat API, Database hygiene, and HTTPS.', 'gpagespeed' ),
 		'active' => $gps_summary['environment']['active'],
 		'total'  => $gps_summary['environment']['total'],
 		'accent' => 'blue',
@@ -43,7 +43,7 @@ $gps_category_cards = array(
 	array(
 		'tab'    => 'frontend',
 		'title'  => __( 'Frontend', 'gpagespeed' ),
-		'desc'   => __( 'HTML/CSS/JS minification, defer JS, Web Fonts, DNS prefetch, and emojis.', 'gpagespeed' ),
+		'desc'   => __( 'HTML/CSS/JS minification, Inline small CSS, Defer & Delay 3rd-party JS, Preconnect, Web Fonts, and bloat cleanup.', 'gpagespeed' ),
 		'active' => $gps_summary['frontend']['active'],
 		'total'  => $gps_summary['frontend']['total'],
 		'accent' => 'emerald',
@@ -51,7 +51,7 @@ $gps_category_cards = array(
 	array(
 		'tab'    => 'media',
 		'title'  => __( 'Media', 'gpagespeed' ),
-		'desc'   => __( 'Native Lazy Load with LCP protection, resize limits, GD/Imagick compression, and WebP.', 'gpagespeed' ),
+		'desc'   => __( 'Lazy Load, LCP Preload, Explicit CLS Dimensions, YouTube Facades, GD/Imagick compression, and WebP.', 'gpagespeed' ),
 		'active' => $gps_summary['media']['active'],
 		'total'  => $gps_summary['media']['total'],
 		'accent' => 'crimson',
@@ -62,12 +62,12 @@ $gps_category_cards = array(
 <section class="gps-section">
 	<div class="gps-hero-card">
 		<div class="gps-hero-copy">
-			<h2><?php esc_html_e( 'SEO & Speed Optimization Readiness', 'gpagespeed' ); ?></h2>
+			<h2><?php esc_html_e( 'SEO, GTmetrix & Core Web Vitals Readiness', 'gpagespeed' ); ?></h2>
 			<p>
 				<?php
 				printf(
 					/* translators: 1: active optimizations count, 2: total optimizations count */
-					esc_html__( '%1$d of %2$d core SEO and speed optimizations are currently active. GPageSpeed operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'gpagespeed' ),
+					esc_html__( '%1$d of %2$d core SEO, GTmetrix, and Core Web Vitals optimizations are currently active. GPageSpeed operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'gpagespeed' ),
 					(int) $gps_total_active,
 					(int) $gps_total_all
 				);
@@ -81,7 +81,7 @@ $gps_category_cards = array(
 					<?php esc_html_e( 'XML Sitemap', 'gpagespeed' ); ?>
 				</a>
 				<a class="gps-btn gps-btn-secondary" href="<?php echo esc_url( admin_url( 'admin.php?page=gpagespeed&tab=pagespeed' ) ); ?>">
-					<?php esc_html_e( 'Run PageSpeed Test', 'gpagespeed' ); ?>
+					<?php esc_html_e( 'PageSpeed & GTmetrix', 'gpagespeed' ); ?>
 				</a>
 			</div>
 		</div>

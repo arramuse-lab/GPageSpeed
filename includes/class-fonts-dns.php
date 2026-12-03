@@ -22,11 +22,16 @@ class Fonts_Dns {
 	 * @param string $html Rendered HTML document.
 	 * @return string
 	 */
-	public static function process( string $html ): string {
+	public static function process( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return is_string( $html ) ? $html : '';
+		}
+
 		if ( Options::is_enabled( 'optimize_web_fonts' ) ) {
 			$html = self::optimize_google_fonts( $html );
 		}
 
+		$html = self::inject_preconnect( $html );
 		$html = self::inject_font_preloads( $html );
 		$html = self::inject_dns_prefetch( $html );
 
@@ -156,12 +161,60 @@ class Fonts_Dns {
 	}
 
 	/**
+	 * Inject clean <link rel="preconnect"> hints for user-configured critical origins.
+	 *
+	 * @param string $html HTML document.
+	 * @return string
+	 */
+	private static function inject_preconnect( $html ) {
+		$origins = Options::get( 'preconnect_urls', array() );
+		if ( ! is_array( $origins ) || empty( $origins ) ) {
+			return $html;
+		}
+
+		$tags = '';
+		$seen = array();
+		foreach ( $origins as $raw ) {
+			$raw = trim( (string) $raw );
+			if ( '' === $raw ) {
+				continue;
+			}
+			if ( ! preg_match( '/^https?:\/\//i', $raw ) ) {
+				$raw = 'https://' . ltrim( $raw, '/' );
+			}
+			$parts = wp_parse_url( $raw );
+			if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+				continue;
+			}
+			$scheme = ! empty( $parts['scheme'] ) && in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true )
+				? strtolower( $parts['scheme'] )
+				: 'https';
+			$origin = $scheme . '://' . strtolower( $parts['host'] );
+			if ( ! empty( $parts['port'] ) ) {
+				$origin .= ':' . (int) $parts['port'];
+			}
+
+			if ( isset( $seen[ $origin ] ) || false !== stripos( $html, 'rel="preconnect" href="' . $origin ) ) {
+				continue;
+			}
+			$seen[ $origin ] = true;
+			$tags           .= '<link rel="preconnect" href="' . esc_url( $origin ) . '" crossorigin>' . "\n";
+		}
+
+		if ( '' === $tags ) {
+			return $html;
+		}
+
+		return preg_replace( '/<\/head>/i', $tags . '</head>', $html, 1 ) ?? $html;
+	}
+
+	/**
 	 * Inject clean <link rel="dns-prefetch"> hints for user-configured external domains.
 	 *
 	 * @param string $html HTML document.
 	 * @return string
 	 */
-	private static function inject_dns_prefetch( string $html ): string {
+	private static function inject_dns_prefetch( $html ) {
 		$urls = Options::get( 'dns_prefetch_urls', array() );
 		if ( ! is_array( $urls ) || empty( $urls ) ) {
 			return $html;

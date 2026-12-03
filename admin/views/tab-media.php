@@ -98,6 +98,45 @@ $gps_media_stats    = \GPageSpeed\Media::get_library_stats();
 
 	<article class="gps-card">
 		<div class="gps-card-head">
+			<h3><?php esc_html_e( 'Core Web Vitals Media Boost (LCP, CLS & Third-Party Facades)', 'gpagespeed' ); ?></h3>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_preload_lcp_image"><?php esc_html_e( 'Preload Largest Contentful Paint (LCP) Image', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Injects <link rel="preload" as="image" fetchpriority="high"> in <head> for the primary hero image (automatically uses .webp when available).', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_preload_lcp_image" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[preload_lcp_image]" value="1" <?php checked( ! empty( $gps_opts['preload_lcp_image'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_add_image_dimensions"><?php esc_html_e( 'Add Missing Explicit Width & Height on Images (Prevent CLS)', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Resolves and injects missing width and height attributes on local <img> tags to eliminate Cumulative Layout Shift (0.000 CLS).', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_add_image_dimensions" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[add_image_dimensions]" value="1" <?php checked( ! empty( $gps_opts['add_image_dimensions'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_youtube_facade"><?php esc_html_e( 'Lazy Load YouTube Embeds with Lightweight Facades', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Replaces heavy YouTube <iframe> players with a fast clickable preview thumbnail, saving up to 1 MB and 500 ms TBT until clicked.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_youtube_facade" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[youtube_facade]" value="1" <?php checked( ! empty( $gps_opts['youtube_facade'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+	</article>
+
+	<article class="gps-card">
+		<div class="gps-card-head">
 			<h3><?php esc_html_e( 'Image Resize & Universal PHP Compression', 'gpagespeed' ); ?></h3>
 			<span class="gps-badge gps-badge--neutral" id="gps-compress-counter">
 				<?php echo esc_html( $gps_media_stats['compressed'] . ' / ' . $gps_media_stats['total'] . ' ' . __( 'optimized', 'gpagespeed' ) ); ?>

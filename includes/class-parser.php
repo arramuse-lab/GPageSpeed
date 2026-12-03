@@ -47,11 +47,18 @@ class Parser {
 
 		return (
 			Options::is_enabled( 'fix_insecure_content' ) ||
+			Options::is_enabled( 'inline_small_css' ) ||
 			Options::is_enabled( 'combine_css' ) ||
 			Options::is_enabled( 'combine_js' ) ||
+			Options::is_enabled( 'delay_js' ) ||
 			Options::is_enabled( 'optimize_web_fonts' ) ||
+			! empty( Options::get( 'preconnect_urls', array() ) ) ||
 			! empty( Options::get( 'fonts_preload_urls', array() ) ) ||
 			! empty( Options::get( 'dns_prefetch_urls', array() ) ) ||
+			'' !== trim( (string) Options::get( 'cdn_url', '' ) ) ||
+			Options::is_enabled( 'add_image_dimensions' ) ||
+			Options::is_enabled( 'preload_lcp_image' ) ||
+			Options::is_enabled( 'youtube_facade' ) ||
 			Options::is_enabled( 'minify_html' ) ||
 			( Options::is_enabled( 'webp_enabled' ) && 'picture' === Options::get( 'webp_delivery_mode', 'picture' ) )
 		);
@@ -95,19 +102,31 @@ class Parser {
 		// 1. Mixed-content HTTPS upgrade.
 		$html = Ssl::fix_insecure_content( $html );
 
-		// 2. CSS & JS combination (before HTML minification).
+		// 2. Inline small local CSS & combine CSS/JS (before HTML minification).
+		$html = Frontend::inline_small_css_in_html( $html );
 		$html = Frontend::combine_css_in_html( $html );
 		$html = Frontend::combine_js_in_html( $html );
 
-		// 3. Google Fonts combining, local font preloads, and DNS prefetch hints.
+		// 3. Google Fonts combining, Preconnect origins, local font preloads, and DNS prefetch hints.
 		$html = Fonts_Dns::process( $html );
 
-		// 4. WebP <picture> delivery rewrite (if enabled).
+		// 4. Add missing image width/height (CLS prevention), YouTube facades, and LCP image preload.
+		$html = Media::add_missing_image_dimensions( $html );
+		$html = Media::replace_youtube_with_facade( $html );
+		$html = Media::preload_lcp_image_in_html( $html );
+
+		// 5. WebP <picture> delivery rewrite (if enabled).
 		if ( Options::is_enabled( 'webp_enabled' ) && 'picture' === Options::get( 'webp_delivery_mode', 'picture' ) ) {
 			$html = Media::rewrite_images_to_picture( $html );
 		}
 
-		// 5. HTML minification (honoring URL exclusions).
+		// 6. Delay non-critical third-party JavaScript until user interaction.
+		$html = Frontend::delay_js_in_html( $html );
+
+		// 7. Optional static asset CDN URL rewriting.
+		$html = Frontend::rewrite_cdn_urls( $html );
+
+		// 8. HTML minification (honoring URL exclusions).
 		if ( Options::is_enabled( 'minify_html' ) && ! $this->is_current_url_excluded_from_html_minify() ) {
 			$html = Minifier::minify_html( $html );
 		}

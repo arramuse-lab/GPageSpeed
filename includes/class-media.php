@@ -549,6 +549,204 @@ class Media {
 	}
 
 	/**
+	 * Add missing explicit width and height attributes on local <img> tags to prevent CLS.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function add_missing_image_dimensions( $html ) {
+		if ( ! is_string( $html ) || ! Options::is_enabled( 'add_image_dimensions' ) || false === stripos( $html, '<img' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$protected = array();
+		$idx       = 0;
+		$html      = preg_replace_callback(
+			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
+			static function ( $m ) use ( &$protected, &$idx ) {
+				$token               = '<!--GPS_DIM_' . ( $idx++ ) . '-->';
+				$protected[ $token ] = $m[0];
+				return $token;
+			},
+			$html
+		) ?? $html;
+
+		static $dim_cache = array();
+
+		$html = preg_replace_callback(
+			'/<img\b[^>]*>/i',
+			static function ( $m ) use ( &$dim_cache ) {
+				$tag = $m[0];
+				if ( preg_match( '/\bwidth\s*=/i', $tag ) && preg_match( '/\bheight\s*=/i', $tag ) ) {
+					return $tag;
+				}
+				if ( ! preg_match( '/\bsrc=["\']([^"\']+)["\']/i', $tag, $src_m ) ) {
+					return $tag;
+				}
+
+				$src_url = html_entity_decode( $src_m[1], ENT_QUOTES, 'UTF-8' );
+				$local   = Frontend::url_to_local_path( $src_url );
+				if ( false === $local || ! is_readable( $local ) ) {
+					return $tag;
+				}
+
+				if ( ! isset( $dim_cache[ $local ] ) ) {
+					$info                = @getimagesize( $local );
+					$dim_cache[ $local ] = ( is_array( $info ) && ! empty( $info[0] ) && ! empty( $info[1] ) )
+						? array( (int) $info[0], (int) $info[1] )
+						: false;
+				}
+
+				if ( false === $dim_cache[ $local ] ) {
+					return $tag;
+				}
+
+				$w    = $dim_cache[ $local ][0];
+				$h    = $dim_cache[ $local ][1];
+				$add  = '';
+				if ( ! preg_match( '/\bwidth\s*=/i', $tag ) ) {
+					$add .= ' width="' . $w . '"';
+				}
+				if ( ! preg_match( '/\bheight\s*=/i', $tag ) ) {
+					$add .= ' height="' . $h . '"';
+				}
+
+				return preg_replace( '/<img\b/i', '<img' . $add, $tag, 1 ) ?? $tag;
+			},
+			$html
+		) ?? $html;
+
+		if ( ! empty( $protected ) ) {
+			$html = strtr( $html, $protected );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Inject <link rel="preload" as="image" fetchpriority="high"> for the Largest Contentful Paint hero image.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function preload_lcp_image_in_html( $html ) {
+		if ( ! is_string( $html ) || ! Options::is_enabled( 'preload_lcp_image' ) || false === stripos( $html, '</head>' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		if ( preg_match( '/<link\b[^>]*rel=["\']preload["\'][^>]*as=["\']image["\']/i', $html ) ) {
+			return $html;
+		}
+
+		$lcp_url = '';
+
+		// Prefer an explicit fetchpriority="high" image already marked by Media or theme.
+		if ( preg_match( '/<img\b[^>]*fetchpriority=["\']high["\'][^>]*src=["\']([^"\']+)["\']/i', $html, $m ) ) {
+			$lcp_url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
+		} elseif ( preg_match( '/<img\b[^>]*src=["\']([^"\']+)["\'][^>]*fetchpriority=["\']high["\']/i', $html, $m ) ) {
+			$lcp_url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
+		} elseif ( preg_match( '/<body\b[^>]*>([\s\S]*)$/i', $html, $body_m ) ) {
+			// Fall back to the first non-excluded content image inside <body>.
+			$excluded = (array) Options::get( 'lazy_load_exclude_classes', array() );
+			if ( preg_match_all( '/<img\b[^>]*src=["\']([^"\']+)["\'][^>]*>/i', $body_m[1], $imgs, PREG_SET_ORDER ) ) {
+				foreach ( $imgs as $im ) {
+					$tag = $im[0];
+					$src = html_entity_decode( $im[1], ENT_QUOTES, 'UTF-8' );
+					if ( 0 === stripos( $src, 'data:' ) || false !== stripos( $src, '.svg' ) ) {
+						continue;
+					}
+					$skip = false;
+					if ( preg_match( '/\bclass=["\']([^"\']+)["\']/i', $tag, $cm ) ) {
+						$cls_list = preg_split( '/\s+/', trim( $cm[1] ) ) ?: array();
+						foreach ( $excluded as $ex ) {
+							if ( '' !== $ex && in_array( $ex, $cls_list, true ) ) {
+								$skip = true;
+								break;
+							}
+						}
+					}
+					if ( ! $skip ) {
+						$lcp_url = $src;
+						break;
+					}
+				}
+			}
+		}
+
+		if ( '' === $lcp_url || 0 === stripos( $lcp_url, 'data:' ) ) {
+			return $html;
+		}
+
+		// Prefer sidecar .webp URL when WebP delivery is active and file exists locally.
+		$type_attr = '';
+		if ( Options::is_enabled( 'webp_enabled' ) ) {
+			$local = Frontend::url_to_local_path( $lcp_url );
+			if ( false !== $local && file_exists( $local . '.webp' ) ) {
+				$webp_candidate = preg_replace( '/(\.(?:jpe?g|png))(\?.*)?$/i', '$1.webp$2', $lcp_url );
+				if ( is_string( $webp_candidate ) ) {
+					$lcp_url   = $webp_candidate;
+					$type_attr = ' type="image/webp"';
+				}
+			}
+		}
+
+		$preload = '<link rel="preload" as="image" href="' . esc_url( $lcp_url ) . '"' . $type_attr . ' fetchpriority="high">' . "\n";
+		return preg_replace( '/<\/head>/i', $preload . '</head>', $html, 1 ) ?? $html;
+	}
+
+	/**
+	 * Replace heavy YouTube <iframe> embeds with lightweight click-to-load poster facades.
+	 *
+	 * Saves ~800 KB - 1.2 MB and ~500 ms TBT per video embed until the visitor clicks Play.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function replace_youtube_with_facade( $html ) {
+		if ( ! is_string( $html ) || ! Options::is_enabled( 'youtube_facade' ) || false === stripos( $html, '<iframe' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$replaced = 0;
+
+		$html = preg_replace_callback(
+			'/<iframe\b[^>]*src=["\'](?:https?:)?\/\/(?:www\.)?(?:youtube\.com|youtube-nocookie\.com)\/embed\/([a-zA-Z0-9_-]{11})(?:\?[^"\']*)?["\'][^>]*>\s*<\/iframe>/i',
+			static function ( $m ) use ( &$replaced ) {
+				$tag      = $m[0];
+				$video_id = $m[1];
+				$title    = 'Play YouTube video';
+				if ( preg_match( '/\btitle=["\']([^"\']+)["\']/i', $tag, $tm ) ) {
+					$title = html_entity_decode( $tm[1], ENT_QUOTES, 'UTF-8' );
+				}
+
+				$replaced++;
+				$thumb = 'https://i.ytimg.com/vi/' . rawurlencode( $video_id ) . '/hqdefault.jpg';
+
+				return '<div class="gps-yt-facade" data-yt-id="' . esc_attr( $video_id ) . '" role="button" tabindex="0" aria-label="' . esc_attr( $title ) . '">'
+					. '<img src="' . esc_url( $thumb ) . '" alt="' . esc_attr( $title ) . '" loading="lazy" decoding="async" width="480" height="360">'
+					. '<span class="gps-yt-play" aria-hidden="true"></span>'
+					. '</div>';
+			},
+			$html
+		) ?? $html;
+
+		if ( $replaced <= 0 ) {
+			return $html;
+		}
+
+		$css = '<style>.gps-yt-facade{position:relative;display:block;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;cursor:pointer;border-radius:8px}.gps-yt-facade img{width:100%;height:100%;object-fit:cover;display:block}.gps-yt-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:48px;background:rgba(15,23,42,.85);border-radius:12px}.gps-yt-play:before{content:"";position:absolute;top:50%;left:53%;transform:translate(-50%,-50%);border-style:solid;border-width:11px 0 11px 20px;border-color:transparent transparent transparent #fff}.gps-yt-facade iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>';
+		$js  = '<script>(function(){function load(el){var id=el.getAttribute("data-yt-id");if(!id)return;var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?autoplay=1&rel=0";f.allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture";f.allowFullscreen=true;el.innerHTML="";el.appendChild(f);}document.querySelectorAll(".gps-yt-facade").forEach(function(el){el.addEventListener("click",function(){load(el);},{once:true});el.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();load(el);}},{once:true});});})();</script>';
+
+		$html = preg_replace( '/<\/head>/i', $css . "\n</head>", $html, 1 ) ?? $html;
+		$pos  = strripos( $html, '</body>' );
+		if ( false !== $pos ) {
+			return substr_replace( $html, $js . "\n</body>", $pos, 7 );
+		}
+
+		return $html . "\n" . $js;
+	}
+
+	/**
 	 * Register native browser Lazy Loading & LCP First-Image protection hooks.
 	 */
 	private function register_lazy_load_hooks(): void {

@@ -53,8 +53,23 @@ class Frontend {
 			$this->register_emoji_removal_hooks();
 		}
 
+		// Disable WordPress oEmbed host scripts & discovery links (cuts extra JS requests).
+		if ( Options::is_enabled( 'disable_embeds' ) ) {
+			$this->register_embed_removal_hooks();
+		}
+
+		// Remove unnecessary head meta tags (RSD, WLWManifest, Shortlink, WP Generator).
+		if ( Options::is_enabled( 'clean_head_bloat' ) ) {
+			$this->register_head_cleanup_hooks();
+		}
+
 		if ( is_admin() || Plugin::is_builder_request() ) {
 			return;
+		}
+
+		// Dequeue dashicons CSS on frontend for logged-out visitors (~35 KB saved).
+		if ( Options::is_enabled( 'disable_dashicons_frontend' ) ) {
+			add_action( 'wp_enqueue_scripts', array( $this, 'dequeue_frontend_dashicons' ), 100 );
 		}
 
 		// Remove ?ver= query strings from static CSS/JS resources.
@@ -77,6 +92,43 @@ class Frontend {
 		if ( Options::is_enabled( 'minify_js' ) ) {
 			add_action( 'wp_print_scripts', array( $this, 'minify_enqueued_scripts' ), 20 );
 			add_action( 'wp_print_footer_scripts', array( $this, 'minify_enqueued_scripts' ), 9 );
+		}
+	}
+
+	/**
+	 * Disable WordPress oEmbed scripts and head discovery tags.
+	 */
+	private function register_embed_removal_hooks() {
+		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+		remove_action( 'wp_head', 'wp_oembed_add_host_js' );
+		add_filter( 'embed_oembed_discover', '__return_false' );
+		add_action(
+			'wp_footer',
+			static function () {
+				wp_deregister_script( 'wp-embed' );
+			}
+		);
+	}
+
+	/**
+	 * Remove non-essential discovery and generator tags from <head>.
+	 */
+	private function register_head_cleanup_hooks() {
+		remove_action( 'wp_head', 'rsd_link' );
+		remove_action( 'wp_head', 'wlwmanifest_link' );
+		remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+		remove_action( 'wp_head', 'wp_generator' );
+		remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
+		remove_action( 'wp_head', 'adjacent_posts_rel_link_wp_head', 10 );
+		add_filter( 'the_generator', '__return_empty_string' );
+	}
+
+	/**
+	 * Remove Dashicons stylesheet for non-logged-in frontend visitors.
+	 */
+	public function dequeue_frontend_dashicons() {
+		if ( ! is_user_logged_in() ) {
+			wp_deregister_style( 'dashicons' );
 		}
 	}
 
@@ -593,6 +645,196 @@ class Frontend {
 		}
 
 		return false;
+	}
+
+	/**
+	 * Inline small local stylesheets (<= 4 KB) directly into HTML to eliminate blocking round-trips.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function inline_small_css_in_html( $html ) {
+		if ( ! is_string( $html ) || '' === $html || ! Options::is_enabled( 'inline_small_css' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$pattern = '/<link\b[^>]*rel=["\']stylesheet["\'][^>]*>/i';
+		if ( ! preg_match_all( $pattern, $html, $matches ) ) {
+			return $html;
+		}
+
+		$max_bytes = (int) apply_filters( 'gpagespeed_inline_css_max_bytes', 4096 );
+		$excluded  = array_merge(
+			array( 'admin-bar', 'dashicons' ),
+			(array) Options::get( 'minify_css_exclude', array() )
+		);
+
+		foreach ( $matches[0] as $tag ) {
+			if ( preg_match( '/media=["\']([^"\']+)["\']/i', $tag, $media_m ) ) {
+				$media = strtolower( trim( $media_m[1] ) );
+				if ( '' !== $media && 'all' !== $media && 'screen' !== $media ) {
+					continue;
+				}
+			}
+
+			if ( ! preg_match( '/href=["\']([^"\']+)["\']/i', $tag, $href_m ) ) {
+				continue;
+			}
+
+			$href    = html_entity_decode( $href_m[1], ENT_QUOTES, 'UTF-8' );
+			$id_attr = '';
+			if ( preg_match( '/id=["\']([^"\']+)["\']/i', $tag, $id_m ) ) {
+				$id_attr = preg_replace( '/-css$/', '', $id_m[1] ) ?? $id_m[1];
+			}
+
+			$skip = false;
+			foreach ( $excluded as $token ) {
+				if ( '' !== $token && ( $token === $id_attr || false !== strpos( $href, $token ) ) ) {
+					$skip = true;
+					break;
+				}
+			}
+			if ( $skip ) {
+				continue;
+			}
+
+			$local = self::url_to_local_path( $href );
+			if ( false === $local || ! is_readable( $local ) ) {
+				continue;
+			}
+
+			$size = (int) @filesize( $local );
+			if ( $size <= 0 || $size > $max_bytes ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$raw = @file_get_contents( $local );
+			if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
+				continue;
+			}
+
+			// Skip files containing @import to avoid unresolved relative cascades.
+			if ( false !== stripos( $raw, '@import' ) ) {
+				continue;
+			}
+
+			$min = Minifier::minify_css( $raw, self::normalize_asset_url( $href ) );
+			if ( '' === $min ) {
+				continue;
+			}
+
+			$style_tag = '<style>' . $min . '</style>';
+			$html      = str_replace( $tag, $style_tag, $html );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Delay matching non-critical third-party JavaScript until first user interaction
+	 * (or 5s fallback) using passive listeners for optimal TBT, INP, and bfcache compatibility.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function delay_js_in_html( $html ) {
+		if ( ! is_string( $html ) || '' === $html || ! Options::is_enabled( 'delay_js' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$keywords = (array) Options::get( 'delay_js_keywords', array() );
+		$keywords = array_values( array_filter( array_map( 'trim', $keywords ) ) );
+		if ( empty( $keywords ) ) {
+			return $html;
+		}
+
+		$delayed_count = 0;
+
+		$html = preg_replace_callback(
+			'/<script\b([^>]*)>([\s\S]*?)<\/script>/i',
+			static function ( $m ) use ( $keywords, &$delayed_count ) {
+				$full  = $m[0];
+				$attrs = $m[1];
+				$body  = $m[2];
+
+				// Never touch JSON-LD, importmap, template, or non-JS script blocks.
+				if ( preg_match( '/\btype=["\']([^"\']+)["\']/i', $attrs, $tm ) ) {
+					$t = strtolower( trim( $tm[1] ) );
+					if ( ! in_array( $t, array( 'text/javascript', 'application/javascript', 'module' ), true ) ) {
+						return $full;
+					}
+				}
+
+				// Never delay core jQuery or GPageSpeed own scripts.
+				if ( preg_match( '/jquery(?:-core|-migrate)?(?:\.min)?\.js|gpagespeed/i', $attrs ) ) {
+					return $full;
+				}
+
+				$matched = false;
+				foreach ( $keywords as $kw ) {
+					if ( '' !== $kw && ( false !== stripos( $attrs, $kw ) || false !== stripos( $body, $kw ) ) ) {
+						$matched = true;
+						break;
+					}
+				}
+
+				if ( ! $matched ) {
+					return $full;
+				}
+
+				$delayed_count++;
+
+				// Rewrite type and external src safely into data-gps-src.
+				$new_attrs = preg_replace( '/\btype=["\'][^"\']*["\']/i', '', $attrs ) ?? $attrs;
+				$new_attrs = preg_replace( '/\bsrc=(["\'])([^"\']+)\1/i', 'data-gps-src=$1$2$1', $new_attrs ) ?? $new_attrs;
+
+				return '<script type="gps/delayed"' . $new_attrs . '>' . $body . '</script>';
+			},
+			$html
+		) ?? $html;
+
+		if ( $delayed_count <= 0 ) {
+			return $html;
+		}
+
+		// Passive-only interaction loader (zero unload handlers for 100% bfcache compliance).
+		$loader = '<script>(function(){var d=false,e=["pointerdown","keydown","touchstart","scroll","mousemove"];function r(){if(d)return;d=true;e.forEach(function(t){window.removeEventListener(t,r,{passive:true});});document.querySelectorAll(\'script[type="gps/delayed"]\').forEach(function(s){var n=document.createElement("script");Array.prototype.slice.call(s.attributes).forEach(function(a){if(a.name!=="type"&&a.name!=="data-gps-src")n.setAttribute(a.name,a.value);});var src=s.getAttribute("data-gps-src");if(src){n.src=src;n.async=false;}else{n.text=s.textContent;}s.parentNode.replaceChild(n,s);});}e.forEach(function(t){window.addEventListener(t,r,{passive:true,once:true});});setTimeout(r,5000);})();</script>';
+
+		$pos = strripos( $html, '</body>' );
+		if ( false !== $pos ) {
+			return substr_replace( $html, $loader . "\n</body>", $pos, 7 );
+		}
+
+		return $html . "\n" . $loader;
+	}
+
+	/**
+	 * Rewrite local static asset URLs (wp-content/uploads, themes, plugins) to a configured CDN origin.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function rewrite_cdn_urls( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$cdn = rtrim( trim( (string) Options::get( 'cdn_url', '' ) ), '/' );
+		if ( '' === $cdn || ! preg_match( '/^https?:\/\//i', $cdn ) ) {
+			return $html;
+		}
+
+		$site_origin = rtrim( (string) home_url( '' ), '/' );
+		if ( '' === $site_origin || 0 === strcasecmp( $site_origin, $cdn ) ) {
+			return $html;
+		}
+
+		$quoted = preg_quote( $site_origin, '/' );
+		$exts   = 'css|js|jpe?g|png|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp4|webm';
+		$regex  = '/(' . $quoted . ')(\/wp-content\/(?:uploads|themes|plugins)\/[^"\'\s\)>]+\.(?:' . $exts . ')(?:\?[^"\'\s\)>]*)?)/i';
+
+		return preg_replace( $regex, $cdn . '$2', $html ) ?? $html;
 	}
 
 	/**

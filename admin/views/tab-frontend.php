@@ -59,6 +59,17 @@ defined( 'ABSPATH' ) || exit;
 
 		<div class="gps-toggle-row">
 			<div class="gps-toggle-info">
+				<label for="gps_inline_small_css"><?php esc_html_e( 'Inline Small Local CSS (<= 4 KB)', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Inlines small local stylesheets directly into HTML to eliminate render-blocking CSS round-trips.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_inline_small_css" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[inline_small_css]" value="1" <?php checked( ! empty( $gps_opts['inline_small_css'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
 				<label for="gps_combine_css"><?php esc_html_e( 'Combine CSS Files', 'gpagespeed' ); ?></label>
 				<p><?php esc_html_e( 'Bundles multiple local screen/all stylesheets into a single CSS file to cut HTTP requests. Optional on HTTP/2 & HTTP/3 servers.', 'gpagespeed' ); ?></p>
 			</div>
@@ -120,6 +131,17 @@ defined( 'ABSPATH' ) || exit;
 
 		<div class="gps-toggle-row">
 			<div class="gps-toggle-info">
+				<label for="gps_delay_js"><?php esc_html_e( 'Delay Non-Critical Third-Party JS Until User Interaction', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Delays matching analytics, chat, and ad scripts until scroll/click/keydown (passive listeners, bfcache-safe) to slash TBT and main-thread work.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_delay_js" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[delay_js]" value="1" <?php checked( ! empty( $gps_opts['delay_js'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
 				<label for="gps_combine_js"><?php esc_html_e( 'Combine JavaScript Files', 'gpagespeed' ); ?></label>
 				<p><?php esc_html_e( 'Combines eligible local scripts into a footer bundle. Test interactive theme components after enabling.', 'gpagespeed' ); ?></p>
 			</div>
@@ -127,6 +149,11 @@ defined( 'ABSPATH' ) || exit;
 				<input type="checkbox" id="gps_combine_js" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[combine_js]" value="1" <?php checked( ! empty( $gps_opts['combine_js'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
+		</div>
+
+		<div class="gps-field gps-mt-12">
+			<label for="gps_delay_js_keywords"><?php esc_html_e( 'Delayed Third-Party Script Keywords (one keyword per line)', 'gpagespeed' ); ?></label>
+			<textarea id="gps_delay_js_keywords" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[delay_js_keywords]" rows="2" class="gps-textarea" placeholder="googletagmanager&#10;fbevents&#10;hotjar"><?php echo esc_textarea( implode( "\n", (array) $gps_opts['delay_js_keywords'] ) ); ?></textarea>
 		</div>
 
 		<div class="gps-grid-3 gps-mt-12">
@@ -183,7 +210,45 @@ defined( 'ABSPATH' ) || exit;
 			</label>
 		</div>
 
-		<div class="gps-grid-2 gps-mt-12">
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_disable_embeds"><?php esc_html_e( 'Disable WordPress oEmbed Script (wp-embed)', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Removes oEmbed discovery links and wp-embed.min.js to keep frontend request counts low.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_disable_embeds" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[disable_embeds]" value="1" <?php checked( ! empty( $gps_opts['disable_embeds'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_disable_dashicons_frontend"><?php esc_html_e( 'Remove Dashicons CSS for Logged-Out Visitors', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Dequeues the ~35 KB WordPress Dashicons stylesheet on public pages while keeping it active for logged-in admins.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_disable_dashicons_frontend" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[disable_dashicons_frontend]" value="1" <?php checked( ! empty( $gps_opts['disable_dashicons_frontend'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_clean_head_bloat"><?php esc_html_e( 'Clean Unnecessary WordPress Head Tags', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Removes RSD, WLWManifest, Shortlink, WP Generator, and adjacent post links from <head> for a leaner HTML document.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_clean_head_bloat" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[clean_head_bloat]" value="1" <?php checked( ! empty( $gps_opts['clean_head_bloat'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-grid-3 gps-mt-12">
+			<div class="gps-field">
+				<label for="gps_preconnect_urls"><?php esc_html_e( 'Preconnect Critical Origins (one origin per line)', 'gpagespeed' ); ?></label>
+				<textarea id="gps_preconnect_urls" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[preconnect_urls]" rows="3" class="gps-textarea" placeholder="https://fonts.gstatic.com&#10;https://cdn.example.com"><?php echo esc_textarea( implode( "\n", (array) $gps_opts['preconnect_urls'] ) ); ?></textarea>
+			</div>
+
 			<div class="gps-field">
 				<label for="gps_fonts_preload_urls"><?php esc_html_e( 'Preload Local Font URLs (one .woff2/.woff URL per line)', 'gpagespeed' ); ?></label>
 				<textarea id="gps_fonts_preload_urls" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[fonts_preload_urls]" rows="3" class="gps-textarea" placeholder="https://example.com/wp-content/themes/my-theme/fonts/inter.woff2"><?php echo esc_textarea( implode( "\n", (array) $gps_opts['fonts_preload_urls'] ) ); ?></textarea>

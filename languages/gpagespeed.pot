@@ -2,9 +2,9 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: GPageSpeed 1.0.0\n"
+"Project-Id-Version: GPageSpeed 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/arramuse-lab/GPageSpeed/issues\n"
-"POT-Creation-Date: 2026-12-03 06:44+0000\n"
+"POT-Creation-Date: 2026-12-03 16:32+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -14,7 +14,7 @@ msgstr ""
 msgid "GPageSpeed Logo"
 msgstr ""
 
-#: admin/views/layout.php:44 includes/class-admin.php:70 includes/class-admin.php:71
+#: admin/views/layout.php:44 includes/class-admin.php:71 includes/class-admin.php:72
 msgid "GPageSpeed"
 msgstr ""
 
@@ -26,7 +26,7 @@ msgstr ""
 msgid "Active optimizations across SEO, Environment, Frontend, and Media"
 msgstr ""
 
-#: admin/views/layout.php:53 admin/views/tab-dashboard.php:96 admin/views/tab-search-appearance.php:61
+#: admin/views/layout.php:53 admin/views/tab-dashboard.php:96 admin/views/tab-pagespeed.php:276 admin/views/tab-search-appearance.php:61
 msgid "Active"
 msgstr ""
 
@@ -79,7 +79,7 @@ msgid "Environment"
 msgstr ""
 
 #: admin/views/tab-dashboard.php:38
-msgid "GZIP, Browser Caching, Heartbeat API, Database hygiene, and HTTPS."
+msgid "GZIP, Browser Caching (Immutable/ETag), Keep-Alive, CDN, Heartbeat API, Database hygiene, and HTTPS."
 msgstr ""
 
 #: admin/views/tab-dashboard.php:45 includes/class-admin.php:36
@@ -87,7 +87,7 @@ msgid "Frontend"
 msgstr ""
 
 #: admin/views/tab-dashboard.php:46
-msgid "HTML/CSS/JS minification, defer JS, Web Fonts, DNS prefetch, and emojis."
+msgid "HTML/CSS/JS minification, Inline small CSS, Defer & Delay 3rd-party JS, Preconnect, Web Fonts, and bloat cleanup."
 msgstr ""
 
 #: admin/views/tab-dashboard.php:53 includes/class-admin.php:37
@@ -95,16 +95,16 @@ msgid "Media"
 msgstr ""
 
 #: admin/views/tab-dashboard.php:54
-msgid "Native Lazy Load with LCP protection, resize limits, GD/Imagick compression, and WebP."
+msgid "Lazy Load, LCP Preload, Explicit CLS Dimensions, YouTube Facades, GD/Imagick compression, and WebP."
 msgstr ""
 
 #: admin/views/tab-dashboard.php:65
-msgid "SEO & Speed Optimization Readiness"
+msgid "SEO, GTmetrix & Core Web Vitals Readiness"
 msgstr ""
 
 #. translators: 1: active optimizations count, 2: total optimizations count
 #: admin/views/tab-dashboard.php:70
-msgid "%1$d of %2$d core SEO and speed optimizations are currently active. GPageSpeed operates without page-cache conflicts, custom REST endpoints, or background telemetry."
+msgid "%1$d of %2$d core SEO, GTmetrix, and Core Web Vitals optimizations are currently active. GPageSpeed operates without page-cache conflicts, custom REST endpoints, or background telemetry."
 msgstr ""
 
 #: admin/views/tab-dashboard.php:78
@@ -115,8 +115,8 @@ msgstr ""
 msgid "XML Sitemap"
 msgstr ""
 
-#: admin/views/tab-dashboard.php:84
-msgid "Run PageSpeed Test"
+#: admin/views/tab-dashboard.php:84 includes/class-admin.php:38
+msgid "PageSpeed & GTmetrix"
 msgstr ""
 
 #: admin/views/tab-dashboard.php:112
@@ -269,71 +269,87 @@ msgid "Writes mod_deflate rules to compress HTML, CSS, JavaScript, JSON, SVG, an
 msgstr ""
 
 #: admin/views/tab-environment.php:87
-msgid "Browser Caching (Expires Headers)"
+msgid "Browser Caching (Expires, Cache-Control Immutable & ETag)"
 msgstr ""
 
 #: admin/views/tab-environment.php:88
-msgid "Sets 1-year browser cache expiry for static images, fonts, stylesheets, and scripts via mod_expires."
+msgid "Sets 1-year expiry, Cache-Control immutable headers, and clean ETag rules for static images, fonts, stylesheets, and scripts."
 msgstr ""
 
 #: admin/views/tab-environment.php:98
-msgid "Enforce HTTPS Redirect (301)"
+msgid "Enable HTTP Keep-Alive"
 msgstr ""
 
 #: admin/views/tab-environment.php:99
-msgid "Adds a 301 HTTP-to-HTTPS redirect rule in .htaccess. Only enable if your SSL certificate is already active."
+msgid "Adds Connection: keep-alive header in .htaccess so browsers reuse TCP connections across multiple asset requests."
 msgstr ""
 
 #: admin/views/tab-environment.php:109
-msgid "Fix Insecure Content (Mixed Content)"
+msgid "Enforce HTTPS Redirect (301)"
 msgstr ""
 
 #: admin/views/tab-environment.php:110
-msgid "Automatically upgrades same-domain http:// image, script, stylesheet, and font URLs to https:// in frontend HTML."
+msgid "Adds a 301 HTTP-to-HTTPS redirect rule in .htaccess. Only enable if your SSL certificate is already active."
+msgstr ""
+
+#: admin/views/tab-environment.php:120
+msgid "Fix Insecure Content (Mixed Content)"
 msgstr ""
 
 #: admin/views/tab-environment.php:121
-msgid "WordPress Heartbeat Control"
+msgid "Automatically upgrades same-domain http:// image, script, stylesheet, and font URLs to https:// in frontend HTML."
 msgstr ""
 
-#: admin/views/tab-environment.php:123
-msgid "Reduce admin-ajax.php CPU spikes by lowering or disabling Heartbeat polling per area."
+#: admin/views/tab-environment.php:130
+msgid "Content Delivery Network (CDN) Origin URL (Optional)"
 msgstr ""
 
-#: admin/views/tab-environment.php:127
-msgid "Post & Page Editor"
+#: admin/views/tab-environment.php:132
+msgid "Rewrites local static asset URLs (wp-content/uploads, themes, plugins) to your pull-zone CDN hostname for faster global delivery."
 msgstr ""
 
 #: admin/views/tab-environment.php:138
+msgid "WordPress Heartbeat Control"
+msgstr ""
+
+#: admin/views/tab-environment.php:140
+msgid "Reduce admin-ajax.php CPU spikes by lowering or disabling Heartbeat polling per area."
+msgstr ""
+
+#: admin/views/tab-environment.php:144
+msgid "Post & Page Editor"
+msgstr ""
+
+#: admin/views/tab-environment.php:155
 msgid "WordPress Dashboard"
 msgstr ""
 
-#: admin/views/tab-environment.php:149
+#: admin/views/tab-environment.php:166
 msgid "Frontend Visitors"
 msgstr ""
 
-#: admin/views/tab-environment.php:163
+#: admin/views/tab-environment.php:180
 msgid "Database Maintenance"
 msgstr ""
 
-#: admin/views/tab-environment.php:165
+#: admin/views/tab-environment.php:182
 msgid "Run Selected Cleanup Now"
 msgstr ""
 
-#: admin/views/tab-environment.php:171
+#: admin/views/tab-environment.php:188
 msgid "Scheduled Weekly Maintenance"
 msgstr ""
 
-#: admin/views/tab-environment.php:173
+#: admin/views/tab-environment.php:190
 msgid "Automatically runs the checked cleanup tasks once a week via WP-Cron."
 msgstr ""
 
 #. translators: %s: timestamp
-#: admin/views/tab-environment.php:178
+#: admin/views/tab-environment.php:195
 msgid "Last run: %s"
 msgstr ""
 
-#: admin/views/tab-environment.php:214
+#: admin/views/tab-environment.php:231
 msgid "Save Environment Settings"
 msgstr ""
 
@@ -374,106 +390,154 @@ msgid "Compresses local stylesheets into uploads/gpagespeed-assets/ while preser
 msgstr ""
 
 #: admin/views/tab-frontend.php:62
-msgid "Combine CSS Files"
+msgid "Inline Small Local CSS (<= 4 KB)"
 msgstr ""
 
 #: admin/views/tab-frontend.php:63
-msgid "Bundles multiple local screen/all stylesheets into a single CSS file to cut HTTP requests. Optional on HTTP/2 & HTTP/3 servers."
+msgid "Inlines small local stylesheets directly into HTML to eliminate render-blocking CSS round-trips."
 msgstr ""
 
 #: admin/views/tab-frontend.php:73
-msgid "Preload Combined CSS"
+msgid "Combine CSS Files"
 msgstr ""
 
 #: admin/views/tab-frontend.php:74
-msgid "Emits a <link rel=\"preload\" as=\"style\"> hint for the combined stylesheet to accelerate First Contentful Paint."
+msgid "Bundles multiple local screen/all stylesheets into a single CSS file to cut HTTP requests. Optional on HTTP/2 & HTTP/3 servers."
 msgstr ""
 
 #: admin/views/tab-frontend.php:84
+msgid "Preload Combined CSS"
+msgstr ""
+
+#: admin/views/tab-frontend.php:85
+msgid "Emits a <link rel=\"preload\" as=\"style\"> hint for the combined stylesheet to accelerate First Contentful Paint."
+msgstr ""
+
+#: admin/views/tab-frontend.php:95
 msgid "Exclude Handles from CSS Minify"
 msgstr ""
 
-#: admin/views/tab-frontend.php:88
+#: admin/views/tab-frontend.php:99
 msgid "Exclude Handles/Paths from CSS Combine"
 msgstr ""
 
-#: admin/views/tab-frontend.php:96
+#: admin/views/tab-frontend.php:107
 msgid "JavaScript Optimization"
 msgstr ""
 
-#: admin/views/tab-frontend.php:101
+#: admin/views/tab-frontend.php:112
 msgid "Minify JavaScript Files"
 msgstr ""
 
-#: admin/views/tab-frontend.php:102
+#: admin/views/tab-frontend.php:113
 msgid "Strips comments and extra whitespace safely while preserving strings, regex literals, and ASI line breaks."
 msgstr ""
 
-#: admin/views/tab-frontend.php:112
+#: admin/views/tab-frontend.php:123
 msgid "Defer Render-Blocking JavaScript"
 msgstr ""
 
-#: admin/views/tab-frontend.php:113
+#: admin/views/tab-frontend.php:124
 msgid "Adds defer to non-excluded frontend scripts so HTML rendering finishes faster."
 msgstr ""
 
-#: admin/views/tab-frontend.php:123
+#: admin/views/tab-frontend.php:134
+msgid "Delay Non-Critical Third-Party JS Until User Interaction"
+msgstr ""
+
+#: admin/views/tab-frontend.php:135
+msgid "Delays matching analytics, chat, and ad scripts until scroll/click/keydown (passive listeners, bfcache-safe) to slash TBT and main-thread work."
+msgstr ""
+
+#: admin/views/tab-frontend.php:145
 msgid "Combine JavaScript Files"
 msgstr ""
 
-#: admin/views/tab-frontend.php:124
+#: admin/views/tab-frontend.php:146
 msgid "Combines eligible local scripts into a footer bundle. Test interactive theme components after enabling."
 msgstr ""
 
-#: admin/views/tab-frontend.php:134
+#: admin/views/tab-frontend.php:155
+msgid "Delayed Third-Party Script Keywords (one keyword per line)"
+msgstr ""
+
+#: admin/views/tab-frontend.php:161
 msgid "Exclude from JS Minify"
 msgstr ""
 
-#: admin/views/tab-frontend.php:138
+#: admin/views/tab-frontend.php:165
 msgid "Exclude from JS Defer"
 msgstr ""
 
-#: admin/views/tab-frontend.php:142
+#: admin/views/tab-frontend.php:169
 msgid "Exclude from JS Combine"
 msgstr ""
 
-#: admin/views/tab-frontend.php:150
+#: admin/views/tab-frontend.php:177
 msgid "Web Fonts, Resource Hints & Bloat Cleanup"
 msgstr ""
 
-#: admin/views/tab-frontend.php:155
+#: admin/views/tab-frontend.php:182
 msgid "Combine & Optimize Google Fonts"
 msgstr ""
 
-#: admin/views/tab-frontend.php:156
+#: admin/views/tab-frontend.php:183
 msgid "Merges multiple Google Fonts requests, enforces font-display=swap, and adds clean preconnect hints (zero vendor attributes)."
 msgstr ""
 
-#: admin/views/tab-frontend.php:166
+#: admin/views/tab-frontend.php:193
 msgid "Remove Query Strings (?ver=) from Static Resources"
 msgstr ""
 
-#: admin/views/tab-frontend.php:167
+#: admin/views/tab-frontend.php:194
 msgid "Strips version query parameters from CSS and JavaScript asset URLs for cleaner CDN/proxy caching."
 msgstr ""
 
-#: admin/views/tab-frontend.php:177
+#: admin/views/tab-frontend.php:204
 msgid "Disable WordPress Core Emojis"
 msgstr ""
 
-#: admin/views/tab-frontend.php:178
+#: admin/views/tab-frontend.php:205
 msgid "Removes wp-emoji-release.min.js, inline emoji styles, and the s.w.org DNS prefetch request."
 msgstr ""
 
-#: admin/views/tab-frontend.php:188
+#: admin/views/tab-frontend.php:215
+msgid "Disable WordPress oEmbed Script (wp-embed)"
+msgstr ""
+
+#: admin/views/tab-frontend.php:216
+msgid "Removes oEmbed discovery links and wp-embed.min.js to keep frontend request counts low."
+msgstr ""
+
+#: admin/views/tab-frontend.php:226
+msgid "Remove Dashicons CSS for Logged-Out Visitors"
+msgstr ""
+
+#: admin/views/tab-frontend.php:227
+msgid "Dequeues the ~35 KB WordPress Dashicons stylesheet on public pages while keeping it active for logged-in admins."
+msgstr ""
+
+#: admin/views/tab-frontend.php:237
+msgid "Clean Unnecessary WordPress Head Tags"
+msgstr ""
+
+#: admin/views/tab-frontend.php:238
+msgid "Removes RSD, WLWManifest, Shortlink, WP Generator, and adjacent post links from <head> for a leaner HTML document."
+msgstr ""
+
+#: admin/views/tab-frontend.php:248
+msgid "Preconnect Critical Origins (one origin per line)"
+msgstr ""
+
+#: admin/views/tab-frontend.php:253
 msgid "Preload Local Font URLs (one .woff2/.woff URL per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:193
+#: admin/views/tab-frontend.php:258
 msgid "DNS Prefetch External Domains (one domain per line)"
 msgstr ""
 
-#: admin/views/tab-frontend.php:201
+#: admin/views/tab-frontend.php:266
 msgid "Save Frontend Settings"
 msgstr ""
 
@@ -551,176 +615,455 @@ msgid "Exclude CSS Classes (one per line)"
 msgstr ""
 
 #: admin/views/tab-media.php:101
+msgid "Core Web Vitals Media Boost (LCP, CLS & Third-Party Facades)"
+msgstr ""
+
+#: admin/views/tab-media.php:106 includes/class-pagespeed.php:664
+msgid "Preload Largest Contentful Paint (LCP) Image"
+msgstr ""
+
+#: admin/views/tab-media.php:107
+msgid "Injects <link rel=\"preload\" as=\"image\" fetchpriority=\"high\"> in <head> for the primary hero image (automatically uses .webp when available)."
+msgstr ""
+
+#: admin/views/tab-media.php:117
+msgid "Add Missing Explicit Width & Height on Images (Prevent CLS)"
+msgstr ""
+
+#: admin/views/tab-media.php:118
+msgid "Resolves and injects missing width and height attributes on local <img> tags to eliminate Cumulative Layout Shift (0.000 CLS)."
+msgstr ""
+
+#: admin/views/tab-media.php:128
+msgid "Lazy Load YouTube Embeds with Lightweight Facades"
+msgstr ""
+
+#: admin/views/tab-media.php:129
+msgid "Replaces heavy YouTube <iframe> players with a fast clickable preview thumbnail, saving up to 1 MB and 500 ms TBT until clicked."
+msgstr ""
+
+#: admin/views/tab-media.php:140
 msgid "Image Resize & Universal PHP Compression"
 msgstr ""
 
-#: admin/views/tab-media.php:103
+#: admin/views/tab-media.php:142
 msgid "optimized"
 msgstr ""
 
-#: admin/views/tab-media.php:109
+#: admin/views/tab-media.php:148
 msgid "Maximum Uploaded Image Width"
 msgstr ""
 
-#: admin/views/tab-media.php:111
+#: admin/views/tab-media.php:150
 msgid "2560px (WordPress Default)"
 msgstr ""
 
-#: admin/views/tab-media.php:113
+#: admin/views/tab-media.php:152
 msgid "1920px (Full HD, Recommended)"
 msgstr ""
 
-#: admin/views/tab-media.php:115
+#: admin/views/tab-media.php:154
 msgid "Disabled (Keep original dimensions)"
 msgstr ""
 
-#: admin/views/tab-media.php:120
+#: admin/views/tab-media.php:159
 msgid "Image Compression Quality (GD / Imagick)"
 msgstr ""
 
-#: admin/views/tab-media.php:122
+#: admin/views/tab-media.php:161
 msgid "Off"
 msgstr ""
 
-#: admin/views/tab-media.php:123
+#: admin/views/tab-media.php:162
 msgid "Low - 85% quality (Near lossless)"
 msgstr ""
 
-#: admin/views/tab-media.php:124
+#: admin/views/tab-media.php:163
 msgid "Medium - 75% quality (Balanced)"
 msgstr ""
 
-#: admin/views/tab-media.php:125
+#: admin/views/tab-media.php:164
 msgid "High - 60% quality (Smallest files)"
 msgstr ""
 
-#: admin/views/tab-media.php:132
+#: admin/views/tab-media.php:171
 msgid "Compress Existing Media Library"
 msgstr ""
 
-#: admin/views/tab-media.php:143
+#: admin/views/tab-media.php:182
 msgid "Next-Gen WebP Images"
 msgstr ""
 
-#: admin/views/tab-media.php:146
+#: admin/views/tab-media.php:185
 msgid "WebP ready"
 msgstr ""
 
-#: admin/views/tab-media.php:149
+#: admin/views/tab-media.php:188
 msgid "PHP WebP encoder unavailable on this host"
 msgstr ""
 
-#: admin/views/tab-media.php:155
+#: admin/views/tab-media.php:194
 msgid "Generate WebP Copies for Uploaded Images"
 msgstr ""
 
-#: admin/views/tab-media.php:156
+#: admin/views/tab-media.php:195
 msgid "Creates smaller sidecar .webp copies via PHP GD/Imagick and automatically discards copies that are not smaller than the original."
 msgstr ""
 
-#: admin/views/tab-media.php:166
+#: admin/views/tab-media.php:205
 msgid "WebP Delivery Method"
 msgstr ""
 
-#: admin/views/tab-media.php:168
+#: admin/views/tab-media.php:207
 msgid "HTML <picture> Tags (Works on NGINX, Apache, LiteSpeed)"
 msgstr ""
 
-#: admin/views/tab-media.php:169
+#: admin/views/tab-media.php:208
 msgid ".htaccess Rewrite Rules (Apache / LiteSpeed)"
 msgstr ""
 
-#: admin/views/tab-media.php:170
+#: admin/views/tab-media.php:209
 msgid "Generate Only (CDN / Server handles delivery)"
 msgstr ""
 
-#: admin/views/tab-media.php:176
+#: admin/views/tab-media.php:215
 msgid "WebP Quality"
 msgstr ""
 
-#: admin/views/tab-media.php:194
+#: admin/views/tab-media.php:233
 msgid "Generate WebP for Existing Library"
 msgstr ""
 
-#: admin/views/tab-media.php:205
+#: admin/views/tab-media.php:244
 msgid "Save Media Settings"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:18
-msgid "Google PageSpeed Insights"
+#: admin/views/tab-pagespeed.php:31
+msgid "PageSpeed Insights & GTmetrix Analyzer"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:19
-msgid "Run live Core Web Vitals checks on demand. GPageSpeed never calls external APIs in the background."
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:24
-msgid "Run Live Analysis"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:29
-msgid "Public Page URL"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:34 admin/views/tab-pagespeed.php:146
-msgid "Device"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:36
-msgid "Mobile"
+#: admin/views/tab-pagespeed.php:32
+msgid "Measure GTmetrix Grade, Performance & Structure Scores, Lab Core Web Vitals, Real User CrUX Field Data (including INP), Waterfall Payload, Historical Trends, and Automated Alerts."
 msgstr ""
 
 #: admin/views/tab-pagespeed.php:37
+msgid "Run Live Performance Analysis"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:39
+msgid "PSI v5 + GTmetrix API v2.0 Ready"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:39
+msgid "Google PSI v5 (Lighthouse + CrUX) Active"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:45
+msgid "Public Page URL"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:49
+msgid "Engine"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:51
+msgid "PageSpeed Insights (Lighthouse + CrUX)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:52
+msgid "GTmetrix API v2.0 (Global Locations)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:56
+msgid "Device"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:58
+msgid "Mobile"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:59
 msgid "Desktop"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:43
+#: admin/views/tab-pagespeed.php:64
 msgid "Analyze Page"
 msgstr ""
 
-#. translators: %s: test timestamp
-#: admin/views/tab-pagespeed.php:66
-msgid "Tested on %s"
+#: admin/views/tab-pagespeed.php:85
+msgid "GRADE"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:90
+msgid "PERF"
 msgstr ""
 
 #: admin/views/tab-pagespeed.php:94
-msgid "Top Optimization Opportunities"
+msgid "STRUCT"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:106
-msgid "No tests recorded yet. Enter a public URL above and click Analyze Page."
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:117
-msgid "Optional Google PageSpeed API Key"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:119
-msgid "Google allows limited anonymous PageSpeed API queries. Add your own free Google Cloud PageSpeed Insights API key to avoid shared-IP quota limits."
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:123
-msgid "API Key"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:128
-msgid "Save API Key"
-msgstr ""
-
-#: admin/views/tab-pagespeed.php:138
-msgid "Recent Test History"
+#: admin/views/tab-pagespeed.php:114
+msgid "Open Full External Report"
 msgstr ""
 
 #: admin/views/tab-pagespeed.php:144
+msgid "Real User Experience (Chrome UX Report / CrUX Field Data)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:162
+msgid "Page Weight & Request Waterfall Summary"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:165
+msgid "Total Page Size"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:169
+msgid "Total HTTP Requests"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:173
+msgid "DOM Elements"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:182
+msgid "Resource Type"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:183
+msgid "Requests"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:184
+msgid "Transfer Size"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:204
+msgid "Top Optimization Opportunities (Ranked by Impact)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:216
+msgid "No tests recorded yet. Enter a public URL above, choose PageSpeed Insights or GTmetrix, and click Analyze Page."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:224
+msgid "Page Overview & Historical Performance Trend"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:229
+msgid "Export History CSV"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:236
+msgid "Typical (Median)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:242
+msgid "Best Score"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:248
+msgid "Worst Score"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:258
+msgid "Performance Score"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:259
+msgid "Structure Score"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:266
+msgid "Run at least 2 performance tests to visualize your Performance and Structure historical trend graph."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:274
+msgid "GTmetrix & Lighthouse Recommendations Checklist"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:279
+msgid "Live readiness checklist mapped directly to GTmetrix Lighthouse, Core Web Vitals, PageSpeed, and YSlow optimization audits."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:285
+msgid "GTmetrix Audit Recommendation"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:286
+msgid "Category"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:287
+msgid "Impact"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:288
+msgid "Status"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:289
+msgid "Action"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:304
+msgid "Optimized"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:304
+msgid "Recommended"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:309
+msgid "Configure"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:325
+msgid "API Credentials & GTmetrix Test Options (Locations, Throttling & Ad Blocking)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:327
+msgid "Google PageSpeed Insights works free out of the box (add a Google API key to raise quotas). Add your optional GTmetrix API v2.0 key to test from global server locations with custom throttling and ad blocking."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:331
+msgid "Google PageSpeed Insights API Key (Optional)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:335
+msgid "GTmetrix REST API v2.0 Key (Optional)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:342
+msgid "GTmetrix Global Test Location"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:352
+msgid "GTmetrix Connection Speed Throttling"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:365
+msgid "Enable Ad Blocking During GTmetrix Tests"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:366
+msgid "Blocks popular ad networks and trackers during GTmetrix test runs to isolate ad performance overhead."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:377
+msgid "Scheduled Monitoring, Regression Alerts & Weekly Digest"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:382
+msgid "Enable Scheduled Performance Monitoring (WP-Cron)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:383
+msgid "Automatically tests your monitored URLs on schedule to build historical graphs and detect speed regressions early."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:393
+msgid "Monitoring Frequency"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:395
+msgid "Daily"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:396
+msgid "Weekly (Recommended)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:397
+msgid "Monthly"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:401
+msgid "Monitored URLs (up to 5, defaults to Homepage)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:408
+msgid "Enable Performance Regression Email Alerts"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:409
+msgid "Emails you immediately when a test drops below your score or LCP threshold (includes 6-hour repeat suppression)."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:419
+msgid "Alert & Digest Recipient Email"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:423
+msgid "Alert if Score Drops Below (10-99)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:427
+msgid "Alert if LCP Exceeds (ms, e.g. 2500)"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:434
+msgid "Send Weekly Performance Digest Email"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:435
+msgid "Delivers a weekly summary of grades, Performance/Structure trends, and Core Web Vitals directly to your inbox."
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:446
+msgid "Save Analyzer, Monitoring & Alert Settings"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:454
+msgid "Recent Test History"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:455
+msgid "runs"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:461
 msgid "Date"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:145
+#: admin/views/tab-pagespeed.php:462 admin/views/tab-pagespeed.php:512
 msgid "URL"
 msgstr ""
 
-#: admin/views/tab-pagespeed.php:147
-msgid "Score"
+#: admin/views/tab-pagespeed.php:463
+msgid "Engine / Device"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:464
+msgid "Grade"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:465
+msgid "Perf"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:466
+msgid "Struct"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:469
+msgid "Size / Reqs"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:505
+msgid "Regression Alert Log"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:511
+msgid "Time"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:513
+msgid "Grade / Score"
+msgstr ""
+
+#: admin/views/tab-pagespeed.php:514
+msgid "Trigger Reason"
 msgstr ""
 
 #: admin/views/tab-search-appearance.php:41 includes/class-admin.php:33
@@ -1213,85 +1556,85 @@ msgstr ""
 msgid "Search Console"
 msgstr ""
 
-#: includes/class-admin.php:38
-msgid "PageSpeed Test"
-msgstr ""
-
 #: includes/class-admin.php:39
 msgid "Tools"
 msgstr ""
 
-#: includes/class-admin.php:101
+#: includes/class-admin.php:102
 msgid "Settings"
 msgstr ""
 
-#: includes/class-admin.php:153
+#: includes/class-admin.php:154
 msgid "Running..."
 msgstr ""
 
-#: includes/class-admin.php:154
+#: includes/class-admin.php:155
 msgid "Analyzing via Google PageSpeed Insights (15-30s)..."
 msgstr ""
 
-#: includes/class-admin.php:155
+#: includes/class-admin.php:156
 msgid "Clearing..."
 msgstr ""
 
-#: includes/class-admin.php:156
+#: includes/class-admin.php:157
 msgid "Cleaning database..."
 msgstr ""
 
-#: includes/class-admin.php:157
+#: includes/class-admin.php:158
 msgid "Processing images..."
 msgstr ""
 
-#: includes/class-admin.php:158
+#: includes/class-admin.php:159
 msgid "Completed."
 msgstr ""
 
-#: includes/class-admin.php:159
+#: includes/class-admin.php:160
 msgid "Request failed. Please try again."
 msgstr ""
 
-#: includes/class-admin.php:160
+#: includes/class-admin.php:161
 msgid "Reset all GPageSpeed settings to defaults?"
 msgstr ""
 
-#: includes/class-admin.php:183
+#: includes/class-admin.php:184
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-admin.php:205 includes/class-admin.php:228 includes/class-admin.php:268 includes/class-admin.php:296 includes/class-admin.php:329 includes/class-admin.php:349 includes/class-admin.php:375 includes/class-search-console.php:111 includes/class-search-console.php:159 includes/class-search-console.php:226 includes/class-search-console.php:304 includes/class-search-console.php:358
+#: includes/class-admin.php:206 includes/class-admin.php:229 includes/class-admin.php:269 includes/class-admin.php:308 includes/class-admin.php:341 includes/class-admin.php:361 includes/class-admin.php:381 includes/class-admin.php:407 includes/class-search-console.php:111 includes/class-search-console.php:159 includes/class-search-console.php:226 includes/class-search-console.php:304 includes/class-search-console.php:358
 msgid "Unauthorized."
 msgstr ""
 
 #. translators: %d: number of removed files
-#: includes/class-admin.php:216
+#: includes/class-admin.php:217
 msgid "Cleared %d generated asset file(s)."
 msgstr ""
 
-#: includes/class-admin.php:241
+#: includes/class-admin.php:242
 msgid "Select at least one cleanup task before running maintenance."
 msgstr ""
 
 #. translators: %d: total database items cleaned
-#: includes/class-admin.php:256
+#: includes/class-admin.php:257
 msgid "Database maintenance complete (%d item(s) cleaned/optimized)."
 msgstr ""
 
-#: includes/class-admin.php:284
-msgid "PageSpeed Insights test completed."
+#: includes/class-admin.php:295
+msgid "GTmetrix analysis completed."
 msgstr ""
 
-#: includes/class-admin.php:301
+#: includes/class-admin.php:296
+msgid "PageSpeed Insights analysis completed."
+msgstr ""
+
+#: includes/class-admin.php:313
 msgid "Invalid batch mode."
 msgstr ""
 
-#: includes/class-admin.php:305
+#: includes/class-admin.php:317
 msgid "WebP encoding is not supported by PHP GD/Imagick on this server."
 msgstr ""
 
-#: includes/class-admin.php:309
+#: includes/class-admin.php:321
 msgid "Select a compression level (Low, Medium, or High) and save settings first."
 msgstr ""
 
@@ -1299,12 +1642,144 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: includes/class-pagespeed.php:41
-msgid "Please enter a valid public URL to analyze."
+#: includes/class-pagespeed.php:62
+msgid "Once Monthly (GPageSpeed)"
+msgstr ""
+
+#: includes/class-pagespeed.php:76
+msgid "Vancouver, Canada (North America)"
 msgstr ""
 
 #: includes/class-pagespeed.php:77
-msgid "Unable to reach Google PageSpeed Insights API. Consider adding an API key if rate-limited."
+msgid "London, UK (Europe)"
+msgstr ""
+
+#: includes/class-pagespeed.php:78
+msgid "Sydney, Australia (Asia-Pacific)"
+msgstr ""
+
+#: includes/class-pagespeed.php:79
+msgid "San Antonio, USA (North America)"
+msgstr ""
+
+#: includes/class-pagespeed.php:80
+msgid "Mumbai, India (Asia)"
+msgstr ""
+
+#: includes/class-pagespeed.php:81
+msgid "Hong Kong, China (Asia)"
+msgstr ""
+
+#: includes/class-pagespeed.php:82
+msgid "Sao Paulo, Brazil (South America)"
+msgstr ""
+
+#: includes/class-pagespeed.php:93
+msgid "Unthrottled (Broadband)"
+msgstr ""
+
+#: includes/class-pagespeed.php:94
+msgid "Cable (5/1 Mbps, 28ms)"
+msgstr ""
+
+#: includes/class-pagespeed.php:95
+msgid "LTE Mobile (15/10 Mbps, 70ms)"
+msgstr ""
+
+#: includes/class-pagespeed.php:96
+msgid "4G Mobile (9/9 Mbps, 170ms)"
+msgstr ""
+
+#: includes/class-pagespeed.php:97
+msgid "3G Mobile (1.6/0.76 Mbps, 300ms)"
+msgstr ""
+
+#: includes/class-pagespeed.php:143
+msgid "Please enter a valid public URL to analyze."
+msgstr ""
+
+#: includes/class-pagespeed.php:200
+msgid "Unable to reach Google PageSpeed Insights API. Add a free API key below if rate-limited."
+msgstr ""
+
+#: includes/class-pagespeed.php:255
+msgid "Google Lighthouse Lab"
+msgstr ""
+
+#: includes/class-pagespeed.php:287
+msgid "Please save your GTmetrix API v2.0 key below to run tests via GTmetrix."
+msgstr ""
+
+#: includes/class-pagespeed.php:341
+msgid "GTmetrix API rejected the test request. Verify your API key and credits."
+msgstr ""
+
+#: includes/class-pagespeed.php:376
+msgid "GTmetrix test failed."
+msgstr ""
+
+#: includes/class-pagespeed.php:403
+msgid "GTmetrix test is still queued on the remote location. Please try again in a moment."
+msgstr ""
+
+#: includes/class-pagespeed.php:671
+msgid "Do Not Lazy Load Largest Contentful Paint Image"
+msgstr ""
+
+#: includes/class-pagespeed.php:678
+msgid "Use Explicit Width & Height on Image Elements (0.000 CLS)"
+msgstr ""
+
+#: includes/class-pagespeed.php:685
+msgid "Serve Images in Next-Gen Formats (WebP)"
+msgstr ""
+
+#: includes/class-pagespeed.php:692
+msgid "Defer Offscreen Images & Properly Size / Encode Images"
+msgstr ""
+
+#: includes/class-pagespeed.php:699
+msgid "Lazy Load Third-Party Resources with Facades (YouTube)"
+msgstr ""
+
+#: includes/class-pagespeed.php:706
+msgid "Eliminate Render-Blocking Resources (Defer JS & Inline Small CSS)"
+msgstr ""
+
+#: includes/class-pagespeed.php:713
+msgid "Reduce JS Execution Time & Third-Party Impact (Delay Non-Critical JS)"
+msgstr ""
+
+#: includes/class-pagespeed.php:720
+msgid "Minify HTML, CSS & JavaScript"
+msgstr ""
+
+#: includes/class-pagespeed.php:727
+msgid "Ensure Text Remains Visible During Webfont Load (display=swap)"
+msgstr ""
+
+#: includes/class-pagespeed.php:734
+msgid "Preconnect to Required Origins & DNS Prefetch"
+msgstr ""
+
+#: includes/class-pagespeed.php:741
+msgid "Keep Request Counts Low (Disable Emojis, Embeds, Dashicons, Head Bloat)"
+msgstr ""
+
+#: includes/class-pagespeed.php:748
+msgid "Enable Text Compression (GZIP + Vary: Accept-Encoding)"
+msgstr ""
+
+#: includes/class-pagespeed.php:755
+msgid "Serve Static Assets with Efficient Cache Policy (Expires, Immutable, ETag)"
+msgstr ""
+
+#: includes/class-pagespeed.php:762
+msgid "Enable HTTP Keep-Alive & Reduce Initial Server Response Time"
+msgstr ""
+
+#: includes/class-pagespeed.php:769
+msgid "Use a Content Delivery Network (CDN) for Static Assets"
 msgstr ""
 
 #: includes/class-search-appearance.php:466

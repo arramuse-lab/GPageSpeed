@@ -1049,6 +1049,130 @@
 	line-height: 1.45;
 }
 
+/* GTmetrix Grade Badge, CrUX Panel & SVG Historical Trend Graph */
+.gps-grade-tile {
+	width: 78px;
+	height: 78px;
+	border-radius: 14px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	border: 2px solid var(--gps-border);
+	background: #f8fafc;
+}
+
+.gps-grade-tile span {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--gps-muted);
+}
+
+.gps-grade-tile strong {
+	font-size: 32px;
+	line-height: 1.05;
+	font-weight: 800;
+}
+
+.gps-grade-tile--good {
+	border-color: var(--gps-emerald);
+	background: #ecfdf5;
+	color: #047857;
+}
+
+.gps-grade-tile--warn {
+	border-color: #f59e0b;
+	background: #fffbeb;
+	color: #b45309;
+}
+
+.gps-grade-tile--poor {
+	border-color: var(--gps-crimson);
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.gps-subpanel {
+	margin-top: 18px;
+	padding-top: 16px;
+	border-top: 1px solid var(--gps-border);
+}
+
+.gps-subpanel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+
+.gps-subpanel h4 {
+	margin: 0 0 10px;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--gps-navy);
+}
+
+.gps-subpanel-head h4 {
+	margin: 0;
+}
+
+.gps-cwv-grid--5 {
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.gps-trend-wrap {
+	background: #f8fafc;
+	border: 1px solid var(--gps-border);
+	border-radius: 10px;
+	padding: 14px 16px;
+}
+
+.gps-trend-legend {
+	display: flex;
+	gap: 18px;
+	margin-bottom: 8px;
+	font-size: 12px;
+	color: var(--gps-muted);
+}
+
+.gps-legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.gps-dot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+}
+
+.gps-dot--blue {
+	background: var(--gps-cobalt);
+}
+
+.gps-dot--emerald {
+	background: var(--gps-emerald);
+}
+
+.gps-trend-svg {
+	width: 100%;
+	height: auto;
+	display: block;
+}
+
+.gps-mt-4 {
+	margin-top: 4px;
+}
+
+.gps-text-link {
+	white-space: nowrap;
+}
+
 /* Responsive Breakpoints (down to 375px) */
 @media (max-width: 960px) {
 	.gps-shell {

@@ -53,6 +53,9 @@ class Plugin {
 		// Media optimization module.
 		( new Media() )->register_hooks();
 
+		// Performance Monitoring & Weekly Digest cron module.
+		( new Pagespeed() )->register_hooks();
+
 		// Admin Dashboard UI (native WordPress Settings API + nonce-verified admin-ajax/admin-post).
 		if ( is_admin() ) {
 			( new Admin() )->register_hooks();

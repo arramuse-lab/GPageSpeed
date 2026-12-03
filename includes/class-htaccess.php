@@ -22,6 +22,7 @@ class Htaccess {
 	private static $markers = array(
 		'gzip'            => 'GPageSpeed GZIP',
 		'browser_caching' => 'GPageSpeed Browser Caching',
+		'keep_alive'      => 'GPageSpeed Keep-Alive',
 		'https'           => 'GPageSpeed HTTPS',
 		'webp'            => 'GPageSpeed WebP',
 	);
@@ -84,7 +85,7 @@ class Htaccess {
 	/**
 	 * Enable or disable a named .htaccess block.
 	 *
-	 * @param string $block  One of: gzip, browser_caching, https, webp.
+	 * @param string $block  One of: gzip, browser_caching, keep_alive, https, webp.
 	 * @param bool   $enable True to write rules, false to remove block.
 	 * @return bool
 	 */
@@ -133,6 +134,11 @@ class Htaccess {
 					'    AddOutputFilterByType DEFLATE "application/atom+xml" "application/javascript" "application/json" "application/ld+json" "application/manifest+json" "application/rss+xml" "application/vnd.ms-fontobject" "application/x-javascript" "application/xml" "font/opentype" "font/ttf" "image/svg+xml" "image/x-icon" "text/css" "text/html" "text/javascript" "text/plain" "text/xml"',
 					'  </IfModule>',
 					'</IfModule>',
+					'<IfModule mod_headers.c>',
+					'  <FilesMatch "\.(js|css|xml|gz|html|svg|json)$">',
+					'    Header append Vary Accept-Encoding',
+					'  </FilesMatch>',
+					'</IfModule>',
 				);
 
 			case 'browser_caching':
@@ -159,6 +165,20 @@ class Htaccess {
 					'  ExpiresByType text/html "access plus 0 seconds"',
 					'  ExpiresByType application/json "access plus 0 seconds"',
 					'  ExpiresByType application/xml "access plus 0 seconds"',
+					'</IfModule>',
+					'<IfModule mod_headers.c>',
+					'  <FilesMatch "\.(css|js|ico|jpg|jpeg|png|gif|webp|avif|svg|woff2|woff|ttf|otf|mp4|webm)$">',
+					'    Header set Cache-Control "public, max-age=31536000, immutable"',
+					'  </FilesMatch>',
+					'  Header unset ETag',
+					'</IfModule>',
+					'FileETag None',
+				);
+
+			case 'keep_alive':
+				return array(
+					'<IfModule mod_headers.c>',
+					'  Header set Connection keep-alive',
 					'</IfModule>',
 				);
 

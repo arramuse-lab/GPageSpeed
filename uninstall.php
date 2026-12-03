@@ -26,10 +26,13 @@ require_once GPAGESPEED_DIR . 'includes/class-assets-store.php';
 // Clear scheduled cron hooks.
 wp_clear_scheduled_hook( 'gpagespeed_db_maintenance_cron' );
 wp_clear_scheduled_hook( 'gpagespeed_assets_gc_cron' );
+wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+wp_clear_scheduled_hook( 'gpagespeed_weekly_digest_cron' );
 
 // Delete plugin options.
 delete_option( 'gpagespeed_options' );
 delete_option( 'gpagespeed_pagespeed_history' );
+delete_option( 'gpagespeed_alert_log' );
 delete_option( 'gpagespeed_last_db_cleanup' );
 delete_option( 'gpagespeed_gsc_tokens' );
 delete_option( 'gpagespeed_gsc_stats_cache' );

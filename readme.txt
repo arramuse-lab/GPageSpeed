@@ -1,10 +1,10 @@
 === GPageSpeed ===
-Contributors: arramuse-lab
-Tags: performance, pagespeed, core web vitals, minify, webp
+Contributors: arramuse
+Tags: performance, pagespeed, gtmetrix, core web vitals, webp
 Requires at least: 6.4
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,12 +19,12 @@ By [Komara](https://github.com/arramuse-lab/GPageSpeed)
 = Key Features =
 
 * **Connect Your Site to Google Search Console:** Instant HTML meta verification (Google, Bing, Yandex, Pinterest, Baidu) plus optional self-hosted Google OAuth 2.0 integration for 1-click XML sitemap submission and 28-day Search Performance metrics.
-* **Search Appearance:** Dynamic title & meta description templates, title separator, per-post SEO metabox with live Google SERP snippet preview, Knowledge Graph Schema.org `@graph` JSON-LD, Open Graph & Twitter Cards, indexing controls (`noindex`), and 5-plugin Auto-Yield.
-* **XML Sitemap Generator:** Fast `/sitemap.xml` Sitemap Index with paginated post-type & taxonomy sub-sitemaps, Image Sitemap (`xmlns:image`), styled XSL browser preview, automatic `robots.txt` injection, and `noindex` post exclusion.
-* **Environment Optimization:** `.htaccess` GZIP (`mod_deflate`) and Browser Caching (`mod_expires`), optional HTTPS redirect & mixed-content fixer, per-context WordPress Heartbeat API control, and scheduled or on-demand Database Maintenance.
-* **Frontend Optimization:** Pure-PHP HTML, CSS, and JavaScript minification, optional CSS/JS combining with preload hints, render-blocking JS deferral, Google Fonts combining (`display=swap` + `preconnect`), local font preloading, clean DNS prefetch hints, query string removal, and emoji disabling.
-* **Universal Media Optimization:** Browser-native lazy loading (`loading="lazy"`) with above-the-fold LCP image protection (`fetchpriority="high"`), maximum upload width control, universal PHP GD/Imagick image compression, and native WebP conversion with `<picture>` or `.htaccess` delivery, with no external shell binaries required.
-* **On-Demand PageSpeed Insights:** Run Google PageSpeed Insights v5 tests for Mobile or Desktop on demand, inspect Core Web Vitals (LCP, FCP, CLS, TBT, Speed Index, TTFB), and review historical scores.
+* **Search Appearance:** Dynamic title & meta description templates, title separator, per-post SEO metabox with live Google SERP snippet preview, Knowledge Graph Schema.org `@graph` JSON-LD (including BreadcrumbList), Open Graph & Twitter Cards, indexing controls (`noindex`), and 5-plugin Auto-Yield.
+* **XML Sitemap Generator:** Fast `/sitemap.xml` Sitemap Index with paginated post-type & taxonomy sub-sitemaps, Image Sitemap (`xmlns:image`), styled XSLT 1.0 browser preview, automatic `robots.txt` injection, and `noindex` post exclusion.
+* **Environment & Server Rules (GTmetrix Ready):** `.htaccess` GZIP (`mod_deflate` + `Vary: Accept-Encoding`), Browser Caching (`mod_expires`, `Cache-Control: immutable`, clean ETag), HTTP Keep-Alive, static asset CDN URL rewriter, optional HTTPS redirect & mixed-content fixer, per-context WordPress Heartbeat API control, and scheduled or on-demand Database Maintenance.
+* **Frontend Optimization (GTmetrix Ready):** Pure-PHP HTML, CSS, and JavaScript minification, Inline small local CSS (<= 4 KB), optional CSS/JS combining with preload hints, render-blocking JS deferral, Delay non-critical third-party JS until user interaction (passive & bfcache-safe), Google Fonts combining (`display=swap` + `preconnect`), custom Preconnect origins, local font preloading, clean DNS prefetch hints, query string removal, and WordPress bloat cleanup (emojis, oEmbed, frontend Dashicons, head tags).
+* **Universal Media Optimization (GTmetrix Ready):** Browser-native lazy loading (`loading="lazy"`) with above-the-fold LCP image protection (`fetchpriority="high"`), automatic LCP hero image `<link rel="preload" as="image">`, automatic missing image `width` and `height` injection (0.000 CLS), lightweight YouTube facades, maximum upload width control, universal PHP GD/Imagick image compression, and native WebP conversion with `<picture>` or `.htaccess` delivery, with no external shell binaries required.
+* **PageSpeed Insights & GTmetrix Suite:** Run live tests via Google PageSpeed Insights v5 (Lighthouse + Real User CrUX Field Data including INP) or Official GTmetrix REST API v2.0 (Global Test Locations, Connection Throttling, Ad Blocking), inspect Letter Grade (A-F), Performance & Structure Scores, Waterfall Resource Summary, live 16-point GTmetrix Recommendations Checklist, Historical SVG Trend Graph, Scheduled Monitoring, Regression Email Alerts, Weekly Performance Digest, and 1-Click CSV Report Export.
 * **Tools & WP-CLI:** Portable JSON settings import/export, one-click reset, and `wp gpagespeed` CLI commands.
 
 == Installation ==
@@ -39,18 +39,22 @@ By [Komara](https://github.com/arramuse-lab/GPageSpeed)
 
 No. GPageSpeed intentionally omits HTML page caching so it can run safely alongside any server-level cache (NGINX FastCGI, LiteSpeed, Cloudflare, Varnish) or dedicated caching plugin without conflicts.
 
-= Does GPageSpeed send telemetry or run background API calls? =
+= Does GPageSpeed send telemetry or unauthorized background calls? =
 
-No. The plugin operates locally on your WordPress installation. External requests to Google PageSpeed Insights occur strictly when an administrator clicks "Analyze Page" in the PageSpeed Test tab.
+No. The plugin collects zero telemetry. External requests to Google PageSpeed Insights or GTmetrix API occur strictly when triggered by an administrator or when the administrator explicitly enables Scheduled Performance Monitoring.
 
 == Privacy ==
 
-GPageSpeed does not collect visitor data or send plugin telemetry. When an administrator manually runs a speed test on the PageSpeed Test tab, the target public page URL is sent to Google's PageSpeed Insights v5 API.
+GPageSpeed does not collect visitor data or send plugin telemetry. When an administrator runs a speed test or enables scheduled monitoring, only the configured public page URL is sent to Google PageSpeed Insights v5 or GTmetrix REST API v2.0.
 
 == Changelog ==
 
+= 1.1.0 =
+* Full GTmetrix Recommendations & GTmetrix Features coverage: added LCP image preloading, missing image width/height CLS protection, lightweight YouTube facades, Delay non-critical third-party JS until user interaction, Inline small local CSS, Preconnect origins, WordPress bloat cleanup (oEmbed, frontend Dashicons, head tags), HTTP Keep-Alive, immutable Cache-Control & ETag `.htaccess` rules, and static asset CDN URL rewriting.
+* Upgraded PageSpeed & GTmetrix tab with Letter Grade (A-F), Performance & Structure scores, Real User CrUX Field Data (including INP), Page Weight & Waterfall Resource Summary, Official GTmetrix REST API v2.0 support (global test locations, connection throttling, ad blocking), 16-point live GTmetrix Recommendations Audit Matrix, Page Overview (Typical/Best/Worst), Historical SVG Trend Graph, Scheduled WP-Cron Monitoring, Regression Email Alerts, Weekly Digest, and 1-Click CSV Export.
+
 = 1.0.0 =
-* Initial release of GPageSpeed with clean modular PHP architecture, native WordPress Settings API dashboard, custom jet-speedometer icon, zero page-cache conflicts, zero REST API routes, and universal PHP GD/Imagick media optimization.
+* Initial release of GPageSpeed with clean modular PHP architecture, Search Console connect, Search Appearance SEO, XML Sitemap Generator, native WordPress Settings API dashboard, custom jet-speedometer icon, zero page-cache conflicts, zero REST API routes, and universal PHP GD/Imagick media optimization.
 
 == Resources ==
 

@@ -216,18 +216,21 @@
 		});
 	});
 
-	// 5. On-demand Google PageSpeed Insights v5 analyzer.
+	// 5. On-demand Google PageSpeed Insights v5 / GTmetrix API v2.0 analyzer.
 	var psiBtn = document.getElementById('gps-run-psi');
 	if (psiBtn) {
 		psiBtn.addEventListener('click', function () {
 			var urlInput = document.getElementById('gps-psi-url');
 			var stratInput = document.getElementById('gps-psi-strategy');
+			var engineInput = document.getElementById('gps-psi-engine');
 			var resultsEl = document.getElementById('gps-psi-results');
+			var trendWrap = document.getElementById('gps-trend-chart-wrap');
 			var origText = psiBtn.textContent;
 
 			var fd = new FormData();
 			fd.append('url', urlInput ? urlInput.value : '');
 			fd.append('strategy', stratInput ? stratInput.value : 'mobile');
+			fd.append('engine', engineInput ? engineInput.value : 'psi');
 
 			psiBtn.disabled = true;
 			psiBtn.textContent = cfg.i18n.running;
@@ -244,6 +247,13 @@
 					if (resultsEl && resp.data.result) {
 						renderPsiResult(resultsEl, resp.data.result);
 					}
+					if (trendWrap && resp.data.trend_svg) {
+						trendWrap.innerHTML =
+							'<div class="gps-trend-legend">' +
+								'<span class="gps-legend-item"><i class="gps-dot gps-dot--blue"></i> Performance Score</span>' +
+								'<span class="gps-legend-item"><i class="gps-dot gps-dot--emerald"></i> Structure Score</span>' +
+							'</div>' + resp.data.trend_svg;
+					}
 				})
 				.catch(function () {
 					showToast(cfg.i18n.errorGeneric, 'error');
@@ -256,14 +266,18 @@
 	}
 
 	/**
-	 * Render returned PageSpeed Insights result into the container.
+	 * Render returned PageSpeed Insights / GTmetrix result into the container.
 	 *
 	 * @param {HTMLElement} container Target DOM element.
-	 * @param {Object} r Parsed PSI result object.
+	 * @param {Object} r Parsed analyzer result object.
 	 */
 	function renderPsiResult(container, r) {
 		var score = Number(r.score || 0);
+		var structScore = Number(r.structure_score != null ? r.structure_score : score);
+		var grade = String(r.grade || (score >= 90 ? 'A' : (score >= 80 ? 'B' : (score >= 70 ? 'C' : (score >= 60 ? 'D' : 'F')))));
 		var band = score >= 90 ? 'good' : (score >= 50 ? 'warn' : 'poor');
+		var sBand = structScore >= 90 ? 'good' : (structScore >= 50 ? 'warn' : 'poor');
+		var gBand = (grade === 'A' || grade === 'B') ? 'good' : ((grade === 'C' || grade === 'D') ? 'warn' : 'poor');
 		var metrics = r.metrics || {};
 		var order = [
 			['lcp', 'LCP'],
@@ -282,9 +296,37 @@
 				'</div>';
 		}).join('');
 
+		var cruxHtml = '';
+		if (r.crux && r.crux.metrics) {
+			var cruxKeys = Object.keys(r.crux.metrics);
+			if (cruxKeys.length > 0) {
+				cruxHtml = '<div class="gps-subpanel"><div class="gps-subpanel-head"><h4>Real User Experience (CrUX Field Data)</h4>' +
+					(r.crux.overall ? '<span class="gps-badge gps-badge--ok">' + escapeHtml(r.crux.overall) + '</span>' : '') +
+					'</div><div class="gps-cwv-grid gps-cwv-grid--5">' +
+					cruxKeys.map(function (k) {
+						var cm = r.crux.metrics[k];
+						return '<div class="gps-cwv-tile gps-cwv-tile--' + escapeHtml(cm.status) + '">' +
+							'<span class="gps-cwv-label">' + escapeHtml(cm.label) + '</span>' +
+							'<strong class="gps-cwv-val">' + escapeHtml(cm.display) + '</strong>' +
+							'</div>';
+					}).join('') +
+					'</div></div>';
+			}
+		}
+
+		var resHtml = '';
+		if (r.resources && (r.resources.total_bytes || r.resources.total_requests)) {
+			resHtml = '<div class="gps-subpanel"><h4>Page Weight & Request Waterfall Summary</h4>' +
+				'<div class="gps-grid-3">' +
+					'<div class="gps-cwv-tile"><span class="gps-cwv-label">Total Page Size</span><strong class="gps-cwv-val">' + escapeHtml(r.resources.total_formatted || '-') + '</strong></div>' +
+					'<div class="gps-cwv-tile"><span class="gps-cwv-label">Total HTTP Requests</span><strong class="gps-cwv-val">' + escapeHtml(String(r.resources.total_requests || 0)) + '</strong></div>' +
+					'<div class="gps-cwv-tile"><span class="gps-cwv-label">DOM Elements</span><strong class="gps-cwv-val">' + escapeHtml(String(r.resources.dom_nodes || 0)) + '</strong></div>' +
+				'</div></div>';
+		}
+
 		var oppsHtml = '';
 		if (Array.isArray(r.opportunities) && r.opportunities.length > 0) {
-			oppsHtml = '<div class="gps-opps"><h4>Top Optimization Opportunities</h4><ul class="gps-opps-list">' +
+			oppsHtml = '<div class="gps-opps"><h4>Top Optimization Opportunities (Ranked by Impact)</h4><ul class="gps-opps-list">' +
 				r.opportunities.map(function (o) {
 					return '<li><span>' + escapeHtml(o.title) + '</span><span class="gps-muted">' + escapeHtml(o.display) + '</span></li>';
 				}).join('') +
@@ -294,16 +336,17 @@
 		container.classList.remove('is-empty');
 		container.innerHTML =
 			'<div class="gps-psi-summary">' +
-				'<div class="gps-score-circle gps-score-circle--' + band + '">' +
-					'<strong>' + escapeHtml(score) + '</strong>' +
-					'<span>' + escapeHtml(String(r.strategy || 'mobile').toUpperCase()) + '</span>' +
-				'</div>' +
+				'<div class="gps-grade-tile gps-grade-tile--' + gBand + '"><span>GRADE</span><strong>' + escapeHtml(grade) + '</strong></div>' +
+				'<div class="gps-score-circle gps-score-circle--' + band + '"><strong>' + escapeHtml(score) + '</strong><span>PERF</span></div>' +
+				'<div class="gps-score-circle gps-score-circle--' + sBand + '"><strong>' + escapeHtml(structScore) + '</strong><span>STRUCT</span></div>' +
 				'<div class="gps-psi-meta">' +
 					'<p class="gps-psi-url-display">' + escapeHtml(r.url) + '</p>' +
-					'<p class="gps-muted">Tested on ' + escapeHtml(r.tested_at) + '</p>' +
+					'<p class="gps-muted">' + escapeHtml(String(r.engine || 'psi').toUpperCase() + ' | ' + String(r.strategy || 'mobile').toUpperCase() + ' | ' + (r.location || 'Lighthouse Lab') + ' | ' + (r.tested_at || '')) + '</p>' +
 				'</div>' +
 			'</div>' +
 			'<div class="gps-cwv-grid">' + cwvHtml + '</div>' +
+			cruxHtml +
+			resHtml +
 			oppsHtml;
 	}
 

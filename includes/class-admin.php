@@ -35,7 +35,7 @@ class Admin {
 			'environment'       => __( 'Environment', 'gpagespeed' ),
 			'frontend'          => __( 'Frontend', 'gpagespeed' ),
 			'media'             => __( 'Media', 'gpagespeed' ),
-			'pagespeed'         => __( 'PageSpeed Test', 'gpagespeed' ),
+			'pagespeed'         => __( 'PageSpeed & GTmetrix', 'gpagespeed' ),
 			'tools'             => __( 'Tools', 'gpagespeed' ),
 		);
 	}
@@ -56,10 +56,11 @@ class Admin {
 		add_action( 'wp_ajax_gpagespeed_run_pagespeed', array( $this, 'ajax_run_pagespeed' ) );
 		add_action( 'wp_ajax_gpagespeed_batch_media', array( $this, 'ajax_batch_media' ) );
 
-		// Native admin-post handlers for JSON Export, Import, and Reset.
+		// Native admin-post handlers for JSON Export, Import, Reset, and Performance CSV Export.
 		add_action( 'admin_post_gpagespeed_export_settings', array( $this, 'handle_export' ) );
 		add_action( 'admin_post_gpagespeed_import_settings', array( $this, 'handle_import' ) );
 		add_action( 'admin_post_gpagespeed_reset_settings', array( $this, 'handle_reset' ) );
+		add_action( 'admin_post_gpagespeed_export_csv', array( $this, 'handle_export_csv' ) );
 	}
 
 	/**
@@ -259,29 +260,40 @@ class Admin {
 	}
 
 	/**
-	 * AJAX handler: run on-demand Google PageSpeed Insights v5 analysis.
+	 * AJAX handler: run on-demand Google PageSpeed Insights v5 or GTmetrix v2.0 analysis.
 	 */
-	public function ajax_run_pagespeed(): void {
+	public function ajax_run_pagespeed() {
 		check_ajax_referer( 'gpagespeed_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'gpagespeed' ) ), 403 );
 		}
 
-		$url      = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : home_url( '/' );
-		$strategy = isset( $_POST['strategy'] ) ? sanitize_key( wp_unslash( $_POST['strategy'] ) ) : 'mobile';
+		$url        = isset( $_POST['url'] ) ? esc_url_raw( wp_unslash( $_POST['url'] ) ) : home_url( '/' );
+		$strategy   = isset( $_POST['strategy'] ) ? sanitize_key( wp_unslash( $_POST['strategy'] ) ) : 'mobile';
+		$engine     = isset( $_POST['engine'] ) ? sanitize_key( wp_unslash( $_POST['engine'] ) ) : 'psi';
+		$extra      = array(
+			'location'   => isset( $_POST['location'] ) ? sanitize_text_field( wp_unslash( $_POST['location'] ) ) : (string) Options::get( 'gtmetrix_location', '1' ),
+			'connection' => isset( $_POST['connection'] ) ? sanitize_key( wp_unslash( $_POST['connection'] ) ) : (string) Options::get( 'gtmetrix_connection', 'unthrottled' ),
+			'adblock'    => ! empty( $_POST['adblock'] ) ? 1 : (int) Options::get( 'gtmetrix_adblock', 0 ),
+		);
 
-		$result = Pagespeed::run_test( $url, $strategy );
+		$result = Pagespeed::run_test( $url, $strategy, $engine, $extra );
 
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
 
+		$history = Pagespeed::get_history();
+
 		wp_send_json_success(
 			array(
-				'result'  => $result,
-				'history' => Pagespeed::get_history(),
-				'message' => __( 'PageSpeed Insights test completed.', 'gpagespeed' ),
+				'result'    => $result,
+				'history'   => $history,
+				'trend_svg' => Pagespeed::render_trend_svg( $history ),
+				'message'   => 'gtmetrix' === $engine
+					? __( 'GTmetrix analysis completed.', 'gpagespeed' )
+					: __( 'PageSpeed Insights analysis completed.', 'gpagespeed' ),
 			)
 		);
 	}
@@ -289,7 +301,7 @@ class Admin {
 	/**
 	 * AJAX handler: batch-process existing Media Library images (compression or WebP).
 	 */
-	public function ajax_batch_media(): void {
+	public function ajax_batch_media() {
 		check_ajax_referer( 'gpagespeed_admin_nonce', 'nonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
@@ -324,7 +336,7 @@ class Admin {
 	/**
 	 * Download current plugin settings as a JSON file.
 	 */
-	public function handle_export(): void {
+	public function handle_export() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
 		}
@@ -342,9 +354,29 @@ class Admin {
 	}
 
 	/**
+	 * Download performance test history as an RFC-4180 CSV report.
+	 */
+	public function handle_export_csv() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
+		}
+
+		check_admin_referer( 'gpagespeed_export_csv_action', 'gpagespeed_export_csv_nonce' );
+
+		$filename = 'gpagespeed-performance-report-' . gmdate( 'Y-m-d' ) . '.csv';
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV file download.
+		echo Pagespeed::build_csv();
+		exit;
+	}
+
+	/**
 	 * Import settings from pasted JSON string.
 	 */
-	public function handle_import(): void {
+	public function handle_import() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
 		}
@@ -370,7 +402,7 @@ class Admin {
 	/**
 	 * Reset all settings to clean defaults, remove .htaccess blocks, and clear generated assets.
 	 */
-	public function handle_reset(): void {
+	public function handle_reset() {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'Unauthorized.', 'gpagespeed' ) );
 		}
@@ -380,6 +412,8 @@ class Admin {
 		Htaccess::remove_all_blocks();
 		Assets_Store::purge_all( false );
 		wp_clear_scheduled_hook( 'gpagespeed_db_maintenance_cron' );
+		wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+		wp_clear_scheduled_hook( 'gpagespeed_weekly_digest_cron' );
 
 		update_option( GPAGESPEED_OPTION_KEY, Options::defaults(), false );
 		Options::flush_cache();

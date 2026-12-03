@@ -78,8 +78,10 @@ class Options {
 			// Environment.
 			'gzip_compression'             => 0,
 			'browser_caching'              => 0,
+			'keep_alive'                   => 0,
 			'enforce_https'                => 0,
 			'fix_insecure_content'         => 0,
+			'cdn_url'                      => '',
 			'heartbeat_post'               => 60,
 			'heartbeat_dashboard'          => 60,
 			'heartbeat_frontend'           => 60,
@@ -97,6 +99,7 @@ class Options {
 			'minify_html_exclude_urls'     => array(),
 			'minify_css'                   => 0,
 			'minify_css_exclude'           => array(),
+			'inline_small_css'             => 0,
 			'combine_css'                  => 0,
 			'combine_css_exclude'          => array(),
 			'preload_combined_css'         => 0,
@@ -106,11 +109,17 @@ class Options {
 			'combine_js_exclude'           => array(),
 			'defer_js'                     => 0,
 			'defer_js_exclude'             => array( 'jquery-core', 'jquery-migrate' ),
+			'delay_js'                     => 0,
+			'delay_js_keywords'            => array( 'googletagmanager', 'google-analytics', 'gtag', 'fbevents', 'hotjar', 'crisp', 'tawk', 'intercom', 'adsense' ),
 			'optimize_web_fonts'           => 0,
+			'preconnect_urls'              => array(),
 			'fonts_preload_urls'           => array(),
 			'dns_prefetch_urls'            => array(),
 			'remove_query_strings'         => 0,
 			'disable_emojis'               => 0,
+			'disable_embeds'               => 0,
+			'disable_dashicons_frontend'   => 0,
+			'clean_head_bloat'             => 0,
 
 			// Media Optimization.
 			'lazy_load_enabled'            => 0,
@@ -123,14 +132,29 @@ class Options {
 			'lazy_load_videos'             => 0,
 			'lazy_load_lcp_skip'           => 1,
 			'lazy_load_exclude_classes'    => array( 'no-lazy', 'skip-lazy', 'custom-logo' ),
+			'preload_lcp_image'            => 0,
+			'add_image_dimensions'         => 0,
+			'youtube_facade'               => 0,
 			'max_image_width'              => 2560,
 			'image_compression_level'      => 0,
 			'webp_enabled'                 => 0,
 			'webp_quality'                 => 80,
 			'webp_delivery_mode'           => 'picture',
 
-			// PageSpeed Insights (on-demand only).
+			// PageSpeed Insights & GTmetrix Analyzer, Monitoring, Alerts & Reports.
 			'pagespeed_api_key'            => '',
+			'gtmetrix_api_key'             => '',
+			'gtmetrix_location'            => '1',
+			'gtmetrix_connection'          => 'unthrottled',
+			'gtmetrix_adblock'             => 0,
+			'monitor_enabled'              => 0,
+			'monitor_frequency'            => 'weekly',
+			'monitor_urls'                 => array(),
+			'alert_enabled'                => 0,
+			'alert_email'                  => '',
+			'alert_score_threshold'        => 80,
+			'alert_lcp_threshold'          => 2500,
+			'weekly_digest_enabled'        => 0,
 		);
 	}
 
@@ -244,6 +268,7 @@ class Options {
 			'sitemap_add_to_robots',
 			'gzip_compression',
 			'browser_caching',
+			'keep_alive',
 			'enforce_https',
 			'fix_insecure_content',
 			'db_schedule_enabled',
@@ -256,14 +281,19 @@ class Options {
 			'db_optimize_tables',
 			'minify_html',
 			'minify_css',
+			'inline_small_css',
 			'combine_css',
 			'preload_combined_css',
 			'minify_js',
 			'combine_js',
 			'defer_js',
+			'delay_js',
 			'optimize_web_fonts',
 			'remove_query_strings',
 			'disable_emojis',
+			'disable_embeds',
+			'disable_dashicons_frontend',
+			'clean_head_bloat',
 			'lazy_load_enabled',
 			'lazy_load_images',
 			'lazy_load_thumbnails',
@@ -272,7 +302,14 @@ class Options {
 			'lazy_load_woocommerce',
 			'lazy_load_iframes',
 			'lazy_load_videos',
+			'preload_lcp_image',
+			'add_image_dimensions',
+			'youtube_facade',
 			'webp_enabled',
+			'gtmetrix_adblock',
+			'monitor_enabled',
+			'alert_enabled',
+			'weekly_digest_enabled',
 		);
 
 		$verification_keys = array(
@@ -296,18 +333,23 @@ class Options {
 			'seo_archive_description',
 			'seo_kg_name',
 			'pagespeed_api_key',
+			'gtmetrix_api_key',
 		);
 
 		$url_keys = array(
 			'gsc_property_url',
 			'seo_default_social_image',
 			'seo_kg_logo',
+			'cdn_url',
 		);
 
-		$heartbeat_allowed = array( 0, 15, 30, 60, 90, 120 );
-		$width_allowed     = array( 0, 1600, 1920, 2048, 2560 );
-		$delivery_allowed  = array( 'picture', 'htaccess', 'none' );
-		$sep_allowed       = array( '-', '|', '•', '»', '—', '/' );
+		$heartbeat_allowed  = array( 0, 15, 30, 60, 90, 120 );
+		$width_allowed      = array( 0, 1600, 1920, 2048, 2560 );
+		$delivery_allowed   = array( 'picture', 'htaccess', 'none' );
+		$sep_allowed        = array( '-', '|', '•', '»', '—', '/' );
+		$location_allowed   = array( '1', '2', '3', '4', '5', '6', '7' );
+		$connection_allowed = array( 'unthrottled', 'cable', 'lte', '4g', '3g' );
+		$freq_allowed       = array( 'daily', 'weekly', 'monthly' );
 
 		foreach ( $allowed_keys as $key ) {
 			if ( in_array( $key, $bool_keys, true ) ) {
@@ -329,6 +371,8 @@ class Options {
 				$raw_url = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
 				if ( 'gsc_property_url' === $key && 0 === strpos( $raw_url, 'sc-domain:' ) ) {
 					$clean[ $key ] = sanitize_text_field( $raw_url );
+				} elseif ( 'cdn_url' === $key ) {
+					$clean[ $key ] = '' !== $raw_url ? rtrim( esc_url_raw( $raw_url ), '/' ) : '';
 				} else {
 					$clean[ $key ] = '' !== $raw_url ? esc_url_raw( $raw_url ) : '';
 				}
@@ -401,9 +445,41 @@ class Options {
 					$clean[ $key ] = in_array( $val, $delivery_allowed, true ) ? $val : 'picture';
 					break;
 
+				case 'gtmetrix_location':
+					$val           = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '1';
+					$clean[ $key ] = in_array( $val, $location_allowed, true ) ? $val : '1';
+					break;
+
+				case 'gtmetrix_connection':
+					$val           = isset( $input[ $key ] ) ? sanitize_key( (string) $input[ $key ] ) : 'unthrottled';
+					$clean[ $key ] = in_array( $val, $connection_allowed, true ) ? $val : 'unthrottled';
+					break;
+
+				case 'monitor_frequency':
+					$val           = isset( $input[ $key ] ) ? sanitize_key( (string) $input[ $key ] ) : 'weekly';
+					$clean[ $key ] = in_array( $val, $freq_allowed, true ) ? $val : 'weekly';
+					break;
+
+				case 'alert_email':
+					$raw_email     = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
+					$clean[ $key ] = '' !== $raw_email ? sanitize_email( $raw_email ) : '';
+					break;
+
+				case 'alert_score_threshold':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 80;
+					$clean[ $key ] = max( 10, min( 99, $val ) );
+					break;
+
+				case 'alert_lcp_threshold':
+					$val           = isset( $input[ $key ] ) ? (int) $input[ $key ] : 2500;
+					$clean[ $key ] = max( 500, min( 10000, $val ) );
+					break;
+
+				case 'preconnect_urls':
 				case 'fonts_preload_urls':
 				case 'dns_prefetch_urls':
 				case 'minify_html_exclude_urls':
+				case 'monitor_urls':
 					$clean[ $key ] = self::sanitize_list( $input[ $key ] ?? array(), 'url' );
 					break;
 
@@ -412,6 +488,7 @@ class Options {
 				case 'minify_js_exclude':
 				case 'combine_js_exclude':
 				case 'defer_js_exclude':
+				case 'delay_js_keywords':
 				case 'lazy_load_exclude_classes':
 					$clean[ $key ] = self::sanitize_list( $input[ $key ] ?? array(), 'token' );
 					break;
@@ -481,8 +558,10 @@ class Options {
 			'environment'       => array(
 				'gzip_compression',
 				'browser_caching',
+				'keep_alive',
 				'enforce_https',
 				'fix_insecure_content',
+				'cdn_url',
 				'heartbeat_post',
 				'heartbeat_dashboard',
 				'heartbeat_frontend',
@@ -500,6 +579,7 @@ class Options {
 				'minify_html_exclude_urls',
 				'minify_css',
 				'minify_css_exclude',
+				'inline_small_css',
 				'combine_css',
 				'combine_css_exclude',
 				'preload_combined_css',
@@ -509,11 +589,17 @@ class Options {
 				'combine_js_exclude',
 				'defer_js',
 				'defer_js_exclude',
+				'delay_js',
+				'delay_js_keywords',
 				'optimize_web_fonts',
+				'preconnect_urls',
 				'fonts_preload_urls',
 				'dns_prefetch_urls',
 				'remove_query_strings',
 				'disable_emojis',
+				'disable_embeds',
+				'disable_dashicons_frontend',
+				'clean_head_bloat',
 			),
 			'media'             => array(
 				'lazy_load_enabled',
@@ -526,6 +612,9 @@ class Options {
 				'lazy_load_videos',
 				'lazy_load_lcp_skip',
 				'lazy_load_exclude_classes',
+				'preload_lcp_image',
+				'add_image_dimensions',
+				'youtube_facade',
 				'max_image_width',
 				'image_compression_level',
 				'webp_enabled',
@@ -534,6 +623,18 @@ class Options {
 			),
 			'pagespeed'         => array(
 				'pagespeed_api_key',
+				'gtmetrix_api_key',
+				'gtmetrix_location',
+				'gtmetrix_connection',
+				'gtmetrix_adblock',
+				'monitor_enabled',
+				'monitor_frequency',
+				'monitor_urls',
+				'alert_enabled',
+				'alert_email',
+				'alert_score_threshold',
+				'alert_lcp_threshold',
+				'weekly_digest_enabled',
 			),
 		);
 	}
@@ -594,6 +695,10 @@ class Options {
 			Htaccess::toggle_block( 'browser_caching', ! empty( $new['browser_caching'] ) );
 		}
 
+		if ( (int) ( $old['keep_alive'] ?? 0 ) !== (int) ( $new['keep_alive'] ?? 0 ) ) {
+			Htaccess::toggle_block( 'keep_alive', ! empty( $new['keep_alive'] ) );
+		}
+
 		if ( (int) $old['enforce_https'] !== (int) $new['enforce_https'] ) {
 			Htaccess::toggle_block( 'https', ! empty( $new['enforce_https'] ) );
 		}
@@ -612,9 +717,34 @@ class Options {
 			wp_clear_scheduled_hook( 'gpagespeed_db_maintenance_cron' );
 		}
 
+		// Sync scheduled performance monitoring cron.
+		$old_mon_freq = (string) ( $old['monitor_frequency'] ?? 'weekly' );
+		$new_mon_freq = (string) ( $new['monitor_frequency'] ?? 'weekly' );
+		if ( ! empty( $new['monitor_enabled'] ) ) {
+			if ( $old_mon_freq !== $new_mon_freq ) {
+				wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+			}
+			if ( ! wp_next_scheduled( 'gpagespeed_monitor_cron' ) ) {
+				$recurrence = 'monthly' === $new_mon_freq ? 'gpagespeed_monthly' : $new_mon_freq;
+				wp_schedule_event( time() + HOUR_IN_SECONDS, $recurrence, 'gpagespeed_monitor_cron' );
+			}
+		} else {
+			wp_clear_scheduled_hook( 'gpagespeed_monitor_cron' );
+		}
+
+		// Sync weekly performance digest email cron.
+		if ( ! empty( $new['weekly_digest_enabled'] ) ) {
+			if ( ! wp_next_scheduled( 'gpagespeed_weekly_digest_cron' ) ) {
+				wp_schedule_event( time() + DAY_IN_SECONDS, 'weekly', 'gpagespeed_weekly_digest_cron' );
+			}
+		} else {
+			wp_clear_scheduled_hook( 'gpagespeed_weekly_digest_cron' );
+		}
+
 		$asset_keys = array(
 			'minify_css',
 			'minify_css_exclude',
+			'inline_small_css',
 			'combine_css',
 			'combine_css_exclude',
 			'minify_js',
@@ -641,6 +771,7 @@ class Options {
 		$data = self::all();
 		if ( ! $include_secrets ) {
 			$data['pagespeed_api_key'] = '';
+			$data['gtmetrix_api_key']  = '';
 			$data['gsc_client_secret'] = '';
 		}
 
@@ -695,22 +826,29 @@ class Options {
 
 		$env_active = (int) ! empty( $opts['gzip_compression'] )
 			+ (int) ! empty( $opts['browser_caching'] )
+			+ (int) ! empty( $opts['keep_alive'] )
 			+ (int) ! empty( $opts['enforce_https'] )
+			+ (int) ! empty( $opts['cdn_url'] )
 			+ (int) ( (int) $opts['heartbeat_dashboard'] !== 60 || (int) $opts['heartbeat_frontend'] !== 60 || (int) $opts['heartbeat_post'] !== 60 )
 			+ (int) ! empty( $opts['db_schedule_enabled'] );
 
 		$fe_active = (int) ! empty( $opts['minify_html'] )
 			+ (int) ! empty( $opts['minify_css'] )
+			+ (int) ! empty( $opts['inline_small_css'] )
 			+ (int) ! empty( $opts['combine_css'] )
 			+ (int) ! empty( $opts['minify_js'] )
 			+ (int) ! empty( $opts['combine_js'] )
 			+ (int) ! empty( $opts['defer_js'] )
+			+ (int) ! empty( $opts['delay_js'] )
 			+ (int) ! empty( $opts['optimize_web_fonts'] )
-			+ (int) ! empty( $opts['dns_prefetch_urls'] )
+			+ (int) ( ! empty( $opts['preconnect_urls'] ) || ! empty( $opts['dns_prefetch_urls'] ) )
 			+ (int) ! empty( $opts['remove_query_strings'] )
-			+ (int) ! empty( $opts['disable_emojis'] );
+			+ (int) ( ! empty( $opts['disable_emojis'] ) || ! empty( $opts['disable_embeds'] ) || ! empty( $opts['disable_dashicons_frontend'] ) || ! empty( $opts['clean_head_bloat'] ) );
 
 		$media_active = (int) ! empty( $opts['lazy_load_enabled'] )
+			+ (int) ! empty( $opts['preload_lcp_image'] )
+			+ (int) ! empty( $opts['add_image_dimensions'] )
+			+ (int) ! empty( $opts['youtube_facade'] )
 			+ (int) ( (int) $opts['max_image_width'] > 0 && (int) $opts['max_image_width'] < 2560 )
 			+ (int) ( (int) $opts['image_compression_level'] > 0 )
 			+ (int) ! empty( $opts['webp_enabled'] );
@@ -722,15 +860,15 @@ class Options {
 			),
 			'environment' => array(
 				'active' => $env_active,
-				'total'  => 5,
+				'total'  => 7,
 			),
 			'frontend'    => array(
 				'active' => $fe_active,
-				'total'  => 10,
+				'total'  => 12,
 			),
 			'media'       => array(
 				'active' => $media_active,
-				'total'  => 4,
+				'total'  => 7,
 			),
 		);
 	}

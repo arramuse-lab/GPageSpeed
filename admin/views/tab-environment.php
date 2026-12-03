@@ -84,11 +84,22 @@ $gps_db_task_labels = array(
 
 		<div class="gps-toggle-row">
 			<div class="gps-toggle-info">
-				<label for="gps_browser_caching"><?php esc_html_e( 'Browser Caching (Expires Headers)', 'gpagespeed' ); ?></label>
-				<p><?php esc_html_e( 'Sets 1-year browser cache expiry for static images, fonts, stylesheets, and scripts via mod_expires.', 'gpagespeed' ); ?></p>
+				<label for="gps_browser_caching"><?php esc_html_e( 'Browser Caching (Expires, Cache-Control Immutable & ETag)', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Sets 1-year expiry, Cache-Control immutable headers, and clean ETag rules for static images, fonts, stylesheets, and scripts.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
 				<input type="checkbox" id="gps_browser_caching" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[browser_caching]" value="1" <?php checked( ! empty( $gps_opts['browser_caching'] ) ); ?>>
+				<span class="gps-switch-track"></span>
+			</label>
+		</div>
+
+		<div class="gps-toggle-row">
+			<div class="gps-toggle-info">
+				<label for="gps_keep_alive"><?php esc_html_e( 'Enable HTTP Keep-Alive', 'gpagespeed' ); ?></label>
+				<p><?php esc_html_e( 'Adds Connection: keep-alive header in .htaccess so browsers reuse TCP connections across multiple asset requests.', 'gpagespeed' ); ?></p>
+			</div>
+			<label class="gps-switch">
+				<input type="checkbox" id="gps_keep_alive" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[keep_alive]" value="1" <?php checked( ! empty( $gps_opts['keep_alive'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
@@ -113,6 +124,12 @@ $gps_db_task_labels = array(
 				<input type="checkbox" id="gps_fix_insecure_content" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[fix_insecure_content]" value="1" <?php checked( ! empty( $gps_opts['fix_insecure_content'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
+		</div>
+
+		<div class="gps-field gps-mt-12">
+			<label for="gps_cdn_url"><?php esc_html_e( 'Content Delivery Network (CDN) Origin URL (Optional)', 'gpagespeed' ); ?></label>
+			<input type="url" id="gps_cdn_url" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[cdn_url]" value="<?php echo esc_attr( (string) $gps_opts['cdn_url'] ); ?>" class="gps-input" placeholder="https://cdn.example.com">
+			<p class="gps-muted"><?php esc_html_e( 'Rewrites local static asset URLs (wp-content/uploads, themes, plugins) to your pull-zone CDN hostname for faster global delivery.', 'gpagespeed' ); ?></p>
 		</div>
 	</article>
 
