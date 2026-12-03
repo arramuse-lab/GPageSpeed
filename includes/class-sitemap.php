@@ -132,9 +132,8 @@ class Sitemap {
 	 * @return array<int, array{loc:string,lastmod:string,type:string,count:int}>
 	 */
 	public static function get_index_entries() {
-		$entries   = array();
-		$per_page  = max( 100, (int) Options::get( 'sitemap_links_per_index', 1000 ) );
-		$excluded  = self::get_excluded_post_ids();
+		$entries  = array();
+		$per_page = max( 100, (int) Options::get( 'sitemap_links_per_index', 1000 ) );
 
 		// 1. Enabled Post Types.
 		$post_types = (array) Options::get( 'sitemap_post_types', array( 'post', 'page' ) );
@@ -143,7 +142,7 @@ class Sitemap {
 				continue;
 			}
 
-			$count = self::count_public_posts( $pt, $excluded );
+			$count = self::count_public_posts( $pt );
 			if ( 'page' === $pt && 0 === $count ) {
 				$count = 1; // Always include site homepage in page-sitemap.xml.
 			}
@@ -264,8 +263,8 @@ class Sitemap {
 		$taxonomies = (array) Options::get( 'sitemap_taxonomies', array( 'category', 'post_tag' ) );
 
 		if ( in_array( $target, $post_types, true ) && post_type_exists( $target ) ) {
-			$excluded = self::get_excluded_post_ids();
-			$query    = new \WP_Query(
+			$excluded_map = array_flip( self::get_excluded_post_ids() );
+			$query        = new \WP_Query(
 				array(
 					'post_type'              => $target,
 					'post_status'            => 'publish',
@@ -273,7 +272,6 @@ class Sitemap {
 					'offset'                 => $offset,
 					'orderby'                => 'modified',
 					'order'                  => 'DESC',
-					'post__not_in'           => $excluded,
 					'has_password'           => false,
 					'no_found_rows'          => true,
 					'update_post_term_cache' => false,
@@ -292,7 +290,7 @@ class Sitemap {
 
 			$seen_home = trailingslashit( home_url( '/' ) );
 			foreach ( $query->posts as $post ) {
-				if ( ! ( $post instanceof \WP_Post ) ) {
+				if ( ! ( $post instanceof \WP_Post ) || isset( $excluded_map[ (int) $post->ID ] ) ) {
 					continue;
 				}
 				$loc = get_permalink( $post->ID );
@@ -386,8 +384,8 @@ class Sitemap {
 		header( 'Content-Type: application/xsl+xml; charset=utf-8' );
 		header( 'X-Robots-Tag: noindex, follow', true );
 
-		$site_name = esc_html( html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' ) );
-		$index_url = esc_url( self::get_index_url() );
+		$site_name = html_entity_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES, 'UTF-8' );
+		$index_url = self::get_index_url();
 
 		echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		?>
@@ -399,7 +397,7 @@ class Sitemap {
 <xsl:template match="/">
 <html lang="en">
 <head>
-	<title><?php echo $site_name; ?> - XML Sitemap</title>
+	<title><?php echo esc_html( $site_name ); ?> - XML Sitemap</title>
 	<style>
 		body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f6f8fb;color:#0f172a;margin:0;padding:32px 16px;}
 		.wrap{max-width:960px;margin:0 auto;}
@@ -419,8 +417,8 @@ class Sitemap {
 <body>
 <div class="wrap">
 	<div class="head">
-		<h1><?php echo $site_name; ?> - XML Sitemap</h1>
-		<p>Generated cleanly for search engines. <a href="<?php echo $index_url; ?>">Sitemap Index</a></p>
+		<h1><?php echo esc_html( $site_name ); ?> - XML Sitemap</h1>
+		<p>Generated cleanly for search engines. <a href="<?php echo esc_url( $index_url ); ?>">Sitemap Index</a></p>
 	</div>
 	<xsl:if test="count(sitemap:sitemapindex/sitemap:sitemap) &gt; 0">
 		<table>
@@ -483,18 +481,16 @@ class Sitemap {
 	/**
 	 * Count published indexable posts for a post type.
 	 *
-	 * @param string          $post_type Post type slug.
-	 * @param array<int, int> $excluded  Excluded post IDs.
+	 * @param string $post_type Post type slug.
 	 * @return int
 	 */
-	private static function count_public_posts( $post_type, $excluded ) {
+	private static function count_public_posts( $post_type ) {
 		$query = new \WP_Query(
 			array(
 				'post_type'      => $post_type,
 				'post_status'    => 'publish',
 				'posts_per_page' => 1,
 				'fields'         => 'ids',
-				'post__not_in'   => $excluded,
 				'has_password'   => false,
 				'no_found_rows'  => false,
 			)

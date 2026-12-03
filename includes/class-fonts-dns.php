@@ -103,14 +103,16 @@ class Fonts_Dns {
 		}
 
 		if ( ! empty( $css2_families ) ) {
-			$unique_css2        = array_values( array_unique( $css2_families ) );
-			$url                = 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $unique_css2 ) . '&display=swap';
+			$unique_css2 = array_values( array_unique( $css2_families ) );
+			$url         = 'https://fonts.googleapis.com/css2?family=' . implode( '&family=', $unique_css2 ) . '&display=swap';
+			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Output-buffer HTML post-processor combining already-enqueued Google Fonts tags.
 			$replacement_tags[] = '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
 		}
 
 		if ( ! empty( $css1_families ) ) {
-			$unique_css1        = array_values( array_unique( $css1_families ) );
-			$url                = 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $unique_css1 ) ) . '&display=swap';
+			$unique_css1 = array_values( array_unique( $css1_families ) );
+			$url         = 'https://fonts.googleapis.com/css?family=' . rawurlencode( implode( '|', $unique_css1 ) ) . '&display=swap';
+			// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Output-buffer HTML post-processor combining already-enqueued Google Fonts tags.
 			$replacement_tags[] = '<link rel="stylesheet" href="' . esc_url( $url ) . '">';
 		}
 

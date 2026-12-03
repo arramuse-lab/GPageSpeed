@@ -7,8 +7,8 @@
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Komara
- * Author URI:        https://github.com/arramuse-lab/GPageSpeed
- * License:           GPL v2 or later
+ * Author URI:        https://github.com/arramuse-lab
+ * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       gpagespeed
  * Domain Path:       /languages
@@ -77,15 +77,6 @@ function deactivate() {
 
 register_activation_hook( __FILE__, __NAMESPACE__ . '\\activate' );
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\\deactivate' );
-
-/**
- * Load translations at the proper WordPress `init` lifecycle hook (WP 6.7+ compliant).
- */
-function load_textdomain() {
-	load_plugin_textdomain( 'gpagespeed', false, dirname( GPAGESPEED_BASENAME ) . '/languages' );
-}
-
-add_action( 'init', __NAMESPACE__ . '\\load_textdomain' );
 
 /**
  * Boot the plugin once WordPress plugins are loaded.

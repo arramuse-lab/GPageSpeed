@@ -4,16 +4,16 @@
  *
  * @package GPageSpeed
  *
- * @var array<string, mixed> $gps_opts
+ * @var array<string, mixed> $gpagespeed_opts
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$gps_htaccess_writable = \GPageSpeed\Htaccess::is_writable();
-$gps_db_counts         = \GPageSpeed\Database::get_counts();
-$gps_last_cleanup      = (string) get_option( 'gpagespeed_last_db_cleanup', '' );
+$gpagespeed_htaccess_writable = \GPageSpeed\Htaccess::is_writable();
+$gpagespeed_db_counts         = \GPageSpeed\Database::get_counts();
+$gpagespeed_last_cleanup      = (string) get_option( 'gpagespeed_last_db_cleanup', '' );
 
-$gps_intervals = array(
+$gpagespeed_intervals = array(
 	0   => __( 'Disabled', 'gpagespeed' ),
 	15  => __( 'Every 15s (WP Default Post)', 'gpagespeed' ),
 	30  => __( 'Every 30s', 'gpagespeed' ),
@@ -22,7 +22,7 @@ $gps_intervals = array(
 	120 => __( 'Every 120s (Recommended Post)', 'gpagespeed' ),
 );
 
-$gps_db_task_labels = array(
+$gpagespeed_db_task_labels = array(
 	'revisions'          => array(
 		'opt'   => 'db_delete_revisions',
 		'label' => __( 'Delete Post Revisions', 'gpagespeed' ),
@@ -66,7 +66,7 @@ $gps_db_task_labels = array(
 	<article class="gps-card">
 		<div class="gps-card-head">
 			<h3><?php esc_html_e( 'Server & Compression Rules (.htaccess)', 'gpagespeed' ); ?></h3>
-			<?php if ( ! $gps_htaccess_writable ) : ?>
+			<?php if ( ! $gpagespeed_htaccess_writable ) : ?>
 				<span class="gps-badge gps-badge--warn"><?php esc_html_e( '.htaccess not writable (NGINX or read-only)', 'gpagespeed' ); ?></span>
 			<?php endif; ?>
 		</div>
@@ -77,7 +77,7 @@ $gps_db_task_labels = array(
 				<p><?php esc_html_e( 'Writes mod_deflate rules to compress HTML, CSS, JavaScript, JSON, SVG, and fonts in transit.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_gzip_compression" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gzip_compression]" value="1" <?php checked( ! empty( $gps_opts['gzip_compression'] ) ); ?>>
+				<input type="checkbox" id="gps_gzip_compression" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gzip_compression]" value="1" <?php checked( ! empty( $gpagespeed_opts['gzip_compression'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
@@ -88,7 +88,7 @@ $gps_db_task_labels = array(
 				<p><?php esc_html_e( 'Sets 1-year expiry, Cache-Control immutable headers, and clean ETag rules for static images, fonts, stylesheets, and scripts.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_browser_caching" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[browser_caching]" value="1" <?php checked( ! empty( $gps_opts['browser_caching'] ) ); ?>>
+				<input type="checkbox" id="gps_browser_caching" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[browser_caching]" value="1" <?php checked( ! empty( $gpagespeed_opts['browser_caching'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
@@ -99,7 +99,7 @@ $gps_db_task_labels = array(
 				<p><?php esc_html_e( 'Adds Connection: keep-alive header in .htaccess so browsers reuse TCP connections across multiple asset requests.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_keep_alive" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[keep_alive]" value="1" <?php checked( ! empty( $gps_opts['keep_alive'] ) ); ?>>
+				<input type="checkbox" id="gps_keep_alive" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[keep_alive]" value="1" <?php checked( ! empty( $gpagespeed_opts['keep_alive'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
@@ -110,7 +110,7 @@ $gps_db_task_labels = array(
 				<p><?php esc_html_e( 'Adds a 301 HTTP-to-HTTPS redirect rule in .htaccess. Only enable if your SSL certificate is already active.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_enforce_https" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[enforce_https]" value="1" <?php checked( ! empty( $gps_opts['enforce_https'] ) ); ?>>
+				<input type="checkbox" id="gps_enforce_https" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[enforce_https]" value="1" <?php checked( ! empty( $gpagespeed_opts['enforce_https'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
@@ -121,14 +121,14 @@ $gps_db_task_labels = array(
 				<p><?php esc_html_e( 'Automatically upgrades same-domain http:// image, script, stylesheet, and font URLs to https:// in frontend HTML.', 'gpagespeed' ); ?></p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_fix_insecure_content" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[fix_insecure_content]" value="1" <?php checked( ! empty( $gps_opts['fix_insecure_content'] ) ); ?>>
+				<input type="checkbox" id="gps_fix_insecure_content" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[fix_insecure_content]" value="1" <?php checked( ! empty( $gpagespeed_opts['fix_insecure_content'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
 
 		<div class="gps-field gps-mt-12">
 			<label for="gps_cdn_url"><?php esc_html_e( 'Content Delivery Network (CDN) Origin URL (Optional)', 'gpagespeed' ); ?></label>
-			<input type="url" id="gps_cdn_url" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[cdn_url]" value="<?php echo esc_attr( (string) $gps_opts['cdn_url'] ); ?>" class="gps-input" placeholder="https://cdn.example.com">
+			<input type="url" id="gps_cdn_url" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[cdn_url]" value="<?php echo esc_attr( (string) $gpagespeed_opts['cdn_url'] ); ?>" class="gps-input" placeholder="https://cdn.example.com">
 			<p class="gps-muted"><?php esc_html_e( 'Rewrites local static asset URLs (wp-content/uploads, themes, plugins) to your pull-zone CDN hostname for faster global delivery.', 'gpagespeed' ); ?></p>
 		</div>
 	</article>
@@ -143,9 +143,9 @@ $gps_db_task_labels = array(
 			<div class="gps-field">
 				<label for="gps_heartbeat_post"><?php esc_html_e( 'Post & Page Editor', 'gpagespeed' ); ?></label>
 				<select id="gps_heartbeat_post" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[heartbeat_post]" class="gps-select">
-					<?php foreach ( $gps_intervals as $gps_sec => $gps_label ) : ?>
-						<option value="<?php echo esc_attr( (string) $gps_sec ); ?>" <?php selected( (int) $gps_opts['heartbeat_post'], $gps_sec ); ?>>
-							<?php echo esc_html( $gps_label ); ?>
+					<?php foreach ( $gpagespeed_intervals as $gpagespeed_sec => $gpagespeed_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $gpagespeed_sec ); ?>" <?php selected( (int) $gpagespeed_opts['heartbeat_post'], $gpagespeed_sec ); ?>>
+							<?php echo esc_html( $gpagespeed_label ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
@@ -154,9 +154,9 @@ $gps_db_task_labels = array(
 			<div class="gps-field">
 				<label for="gps_heartbeat_dashboard"><?php esc_html_e( 'WordPress Dashboard', 'gpagespeed' ); ?></label>
 				<select id="gps_heartbeat_dashboard" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[heartbeat_dashboard]" class="gps-select">
-					<?php foreach ( $gps_intervals as $gps_sec => $gps_label ) : ?>
-						<option value="<?php echo esc_attr( (string) $gps_sec ); ?>" <?php selected( (int) $gps_opts['heartbeat_dashboard'], $gps_sec ); ?>>
-							<?php echo esc_html( $gps_label ); ?>
+					<?php foreach ( $gpagespeed_intervals as $gpagespeed_sec => $gpagespeed_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $gpagespeed_sec ); ?>" <?php selected( (int) $gpagespeed_opts['heartbeat_dashboard'], $gpagespeed_sec ); ?>>
+							<?php echo esc_html( $gpagespeed_label ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
@@ -165,9 +165,9 @@ $gps_db_task_labels = array(
 			<div class="gps-field">
 				<label for="gps_heartbeat_frontend"><?php esc_html_e( 'Frontend Visitors', 'gpagespeed' ); ?></label>
 				<select id="gps_heartbeat_frontend" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[heartbeat_frontend]" class="gps-select">
-					<?php foreach ( $gps_intervals as $gps_sec => $gps_label ) : ?>
-						<option value="<?php echo esc_attr( (string) $gps_sec ); ?>" <?php selected( (int) $gps_opts['heartbeat_frontend'], $gps_sec ); ?>>
-							<?php echo esc_html( $gps_label ); ?>
+					<?php foreach ( $gpagespeed_intervals as $gpagespeed_sec => $gpagespeed_label ) : ?>
+						<option value="<?php echo esc_attr( (string) $gpagespeed_sec ); ?>" <?php selected( (int) $gpagespeed_opts['heartbeat_frontend'], $gpagespeed_sec ); ?>>
+							<?php echo esc_html( $gpagespeed_label ); ?>
 						</option>
 					<?php endforeach; ?>
 				</select>
@@ -188,11 +188,11 @@ $gps_db_task_labels = array(
 				<label for="gps_db_schedule_enabled"><?php esc_html_e( 'Scheduled Weekly Maintenance', 'gpagespeed' ); ?></label>
 				<p>
 					<?php esc_html_e( 'Automatically runs the checked cleanup tasks once a week via WP-Cron.', 'gpagespeed' ); ?>
-					<?php if ( '' !== $gps_last_cleanup ) : ?>
+					<?php if ( '' !== $gpagespeed_last_cleanup ) : ?>
 						<span class="gps-last-run" id="gps-db-last-run">
 							<?php
 							/* translators: %s: timestamp */
-							printf( esc_html__( 'Last run: %s', 'gpagespeed' ), esc_html( $gps_last_cleanup ) );
+							printf( esc_html__( 'Last run: %s', 'gpagespeed' ), esc_html( $gpagespeed_last_cleanup ) );
 							?>
 						</span>
 					<?php else : ?>
@@ -201,25 +201,25 @@ $gps_db_task_labels = array(
 				</p>
 			</div>
 			<label class="gps-switch">
-				<input type="checkbox" id="gps_db_schedule_enabled" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[db_schedule_enabled]" value="1" <?php checked( ! empty( $gps_opts['db_schedule_enabled'] ) ); ?>>
+				<input type="checkbox" id="gps_db_schedule_enabled" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[db_schedule_enabled]" value="1" <?php checked( ! empty( $gpagespeed_opts['db_schedule_enabled'] ) ); ?>>
 				<span class="gps-switch-track"></span>
 			</label>
 		</div>
 
 		<div class="gps-checklist">
-			<?php foreach ( $gps_db_task_labels as $gps_task_key => $gps_meta ) : ?>
+			<?php foreach ( $gpagespeed_db_task_labels as $gpagespeed_task_key => $gpagespeed_meta ) : ?>
 				<label class="gps-check-item">
 					<input
 						type="checkbox"
 						class="gps-db-task-checkbox"
-						data-task="<?php echo esc_attr( $gps_task_key ); ?>"
-						name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[<?php echo esc_attr( $gps_meta['opt'] ); ?>]"
+						data-task="<?php echo esc_attr( $gpagespeed_task_key ); ?>"
+						name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[<?php echo esc_attr( $gpagespeed_meta['opt'] ); ?>]"
 						value="1"
-						<?php checked( ! empty( $gps_opts[ $gps_meta['opt'] ] ) ); ?>
+						<?php checked( ! empty( $gpagespeed_opts[ $gpagespeed_meta['opt'] ] ) ); ?>
 					>
-					<span><?php echo esc_html( $gps_meta['label'] ); ?></span>
-					<span class="gps-count-pill" data-db-count="<?php echo esc_attr( $gps_task_key ); ?>">
-						<?php echo esc_html( (string) ( $gps_db_counts[ $gps_task_key ] ?? 0 ) ); ?>
+					<span><?php echo esc_html( $gpagespeed_meta['label'] ); ?></span>
+					<span class="gps-count-pill" data-db-count="<?php echo esc_attr( $gpagespeed_task_key ); ?>">
+						<?php echo esc_html( (string) ( $gpagespeed_db_counts[ $gpagespeed_task_key ] ?? 0 ) ); ?>
 					</span>
 				</label>
 			<?php endforeach; ?>

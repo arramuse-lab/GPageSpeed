@@ -4,19 +4,19 @@
  *
  * @package GPageSpeed
  *
- * @var array<string, mixed> $gps_opts
+ * @var array<string, mixed> $gpagespeed_opts
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$gps_gsc_verified  = ! empty( $gps_opts['gsc_verification_code'] );
-$gps_gsc_connected = \GPageSpeed\Search_Console::is_oauth_connected();
-$gps_redirect_uri  = \GPageSpeed\Search_Console::get_redirect_uri();
-$gps_property_url  = \GPageSpeed\Search_Console::get_property_url();
-$gps_sitemap_url   = \GPageSpeed\Sitemap::get_index_url();
-$gps_gsc_stats     = get_option( \GPageSpeed\Search_Console::STATS_OPTION, array() );
-$gps_gsc_console   = 'https://search.google.com/search-console?resource_id=' . rawurlencode( $gps_property_url );
-$gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource_id=' . rawurlencode( $gps_property_url );
+$gpagespeed_gsc_verified  = ! empty( $gpagespeed_opts['gsc_verification_code'] );
+$gpagespeed_gsc_connected = \GPageSpeed\Search_Console::is_oauth_connected();
+$gpagespeed_redirect_uri  = \GPageSpeed\Search_Console::get_redirect_uri();
+$gpagespeed_property_url  = \GPageSpeed\Search_Console::get_property_url();
+$gpagespeed_sitemap_url   = \GPageSpeed\Sitemap::get_index_url();
+$gpagespeed_gsc_stats     = get_option( \GPageSpeed\Search_Console::STATS_OPTION, array() );
+$gpagespeed_gsc_console   = 'https://search.google.com/search-console?resource_id=' . rawurlencode( $gpagespeed_property_url );
+$gpagespeed_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource_id=' . rawurlencode( $gpagespeed_property_url );
 ?>
 
 <section class="gps-section">
@@ -32,7 +32,7 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 		<article class="gps-card">
 			<div class="gps-card-head">
 				<h3><?php esc_html_e( '1. Google Search Console HTML Verification (Quick Connect)', 'gpagespeed' ); ?></h3>
-				<?php if ( $gps_gsc_verified ) : ?>
+				<?php if ( $gpagespeed_gsc_verified ) : ?>
 					<span class="gps-badge gps-badge--ok"><?php esc_html_e( 'Verification Tag Active', 'gpagespeed' ); ?></span>
 				<?php else : ?>
 					<span class="gps-badge gps-badge--neutral"><?php esc_html_e( 'Not Verified Yet', 'gpagespeed' ); ?></span>
@@ -49,17 +49,17 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 					type="text"
 					id="gps_gsc_verification_code"
 					name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_verification_code]"
-					value="<?php echo esc_attr( (string) $gps_opts['gsc_verification_code'] ); ?>"
+					value="<?php echo esc_attr( (string) $gpagespeed_opts['gsc_verification_code'] ); ?>"
 					class="gps-input gps-code"
 					placeholder='Paste code or <meta name="google-site-verification" content="..." />'
 				>
 			</div>
 
 			<div class="gps-hero-links">
-				<a href="<?php echo esc_url( $gps_gsc_console ); ?>" target="_blank" rel="noopener noreferrer" class="gps-btn gps-btn-secondary">
+				<a href="<?php echo esc_url( $gpagespeed_gsc_console ); ?>" target="_blank" rel="noopener noreferrer" class="gps-btn gps-btn-secondary">
 					<?php esc_html_e( 'Open Google Search Console', 'gpagespeed' ); ?> &nearr;
 				</a>
-				<a href="<?php echo esc_url( $gps_gsc_sitemaps ); ?>" target="_blank" rel="noopener noreferrer" class="gps-btn gps-btn-secondary">
+				<a href="<?php echo esc_url( $gpagespeed_gsc_sitemaps ); ?>" target="_blank" rel="noopener noreferrer" class="gps-btn gps-btn-secondary">
 					<?php esc_html_e( 'Submit Sitemap in GSC', 'gpagespeed' ); ?> &nearr;
 				</a>
 			</div>
@@ -72,19 +72,19 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 			<div class="gps-grid-2">
 				<div class="gps-field">
 					<label for="gps_bing_verification_code"><?php esc_html_e( 'Bing Webmaster Tools (msvalidate.01)', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_bing_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[bing_verification_code]" value="<?php echo esc_attr( (string) $gps_opts['bing_verification_code'] ); ?>" class="gps-input gps-code">
+					<input type="text" id="gps_bing_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[bing_verification_code]" value="<?php echo esc_attr( (string) $gpagespeed_opts['bing_verification_code'] ); ?>" class="gps-input gps-code">
 				</div>
 				<div class="gps-field">
 					<label for="gps_yandex_verification_code"><?php esc_html_e( 'Yandex Webmaster (yandex-verification)', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_yandex_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[yandex_verification_code]" value="<?php echo esc_attr( (string) $gps_opts['yandex_verification_code'] ); ?>" class="gps-input gps-code">
+					<input type="text" id="gps_yandex_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[yandex_verification_code]" value="<?php echo esc_attr( (string) $gpagespeed_opts['yandex_verification_code'] ); ?>" class="gps-input gps-code">
 				</div>
 				<div class="gps-field">
 					<label for="gps_pinterest_verification_code"><?php esc_html_e( 'Pinterest Verification (p:domain_verify)', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_pinterest_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[pinterest_verification_code]" value="<?php echo esc_attr( (string) $gps_opts['pinterest_verification_code'] ); ?>" class="gps-input gps-code">
+					<input type="text" id="gps_pinterest_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[pinterest_verification_code]" value="<?php echo esc_attr( (string) $gpagespeed_opts['pinterest_verification_code'] ); ?>" class="gps-input gps-code">
 				</div>
 				<div class="gps-field">
 					<label for="gps_baidu_verification_code"><?php esc_html_e( 'Baidu Webmaster (baidu-site-verification)', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_baidu_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[baidu_verification_code]" value="<?php echo esc_attr( (string) $gps_opts['baidu_verification_code'] ); ?>" class="gps-input gps-code">
+					<input type="text" id="gps_baidu_verification_code" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[baidu_verification_code]" value="<?php echo esc_attr( (string) $gpagespeed_opts['baidu_verification_code'] ); ?>" class="gps-input gps-code">
 				</div>
 			</div>
 		</article>
@@ -92,7 +92,7 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 		<article class="gps-card">
 			<div class="gps-card-head">
 				<h3><?php esc_html_e( '3. Direct Google Search Console OAuth 2.0 API (Optional)', 'gpagespeed' ); ?></h3>
-				<?php if ( $gps_gsc_connected ) : ?>
+				<?php if ( $gpagespeed_gsc_connected ) : ?>
 					<span class="gps-badge gps-badge--ok"><?php esc_html_e( 'OAuth Connected', 'gpagespeed' ); ?></span>
 				<?php else : ?>
 					<span class="gps-badge gps-badge--neutral"><?php esc_html_e( 'Disconnected', 'gpagespeed' ); ?></span>
@@ -106,7 +106,7 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 			<div class="gps-field gps-mb-12">
 				<label for="gps_gsc_redirect_uri"><?php esc_html_e( 'Authorized Redirect URI (add this to your Google Cloud OAuth Client)', 'gpagespeed' ); ?></label>
 				<div class="gps-copy-row">
-					<input type="text" id="gps_gsc_redirect_uri" readonly value="<?php echo esc_attr( $gps_redirect_uri ); ?>" class="gps-input gps-code">
+					<input type="text" id="gps_gsc_redirect_uri" readonly value="<?php echo esc_attr( $gpagespeed_redirect_uri ); ?>" class="gps-input gps-code">
 					<button type="button" class="gps-btn gps-btn-secondary gps-copy-btn" data-copy-target="gps_gsc_redirect_uri">
 						<?php esc_html_e( 'Copy', 'gpagespeed' ); ?>
 					</button>
@@ -116,15 +116,15 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 			<div class="gps-grid-3">
 				<div class="gps-field">
 					<label for="gps_gsc_client_id"><?php esc_html_e( 'Google OAuth Client ID', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_gsc_client_id" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_client_id]" value="<?php echo esc_attr( (string) $gps_opts['gsc_client_id'] ); ?>" class="gps-input gps-code" autocomplete="off">
+					<input type="text" id="gps_gsc_client_id" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_client_id]" value="<?php echo esc_attr( (string) $gpagespeed_opts['gsc_client_id'] ); ?>" class="gps-input gps-code" autocomplete="off">
 				</div>
 				<div class="gps-field">
 					<label for="gps_gsc_client_secret"><?php esc_html_e( 'Google OAuth Client Secret', 'gpagespeed' ); ?></label>
-					<input type="password" id="gps_gsc_client_secret" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_client_secret]" value="<?php echo esc_attr( (string) $gps_opts['gsc_client_secret'] ); ?>" class="gps-input gps-code" autocomplete="off">
+					<input type="password" id="gps_gsc_client_secret" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_client_secret]" value="<?php echo esc_attr( (string) $gpagespeed_opts['gsc_client_secret'] ); ?>" class="gps-input gps-code" autocomplete="off">
 				</div>
 				<div class="gps-field">
 					<label for="gps_gsc_property_url"><?php esc_html_e( 'GSC Property URL (or sc-domain:example.com)', 'gpagespeed' ); ?></label>
-					<input type="text" id="gps_gsc_property_url" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_property_url]" value="<?php echo esc_attr( (string) $gps_opts['gsc_property_url'] ); ?>" class="gps-input gps-code" placeholder="<?php echo esc_attr( trailingslashit( home_url( '/' ) ) ); ?>">
+					<input type="text" id="gps_gsc_property_url" name="<?php echo esc_attr( GPAGESPEED_OPTION_KEY ); ?>[gsc_property_url]" value="<?php echo esc_attr( (string) $gpagespeed_opts['gsc_property_url'] ); ?>" class="gps-input gps-code" placeholder="<?php echo esc_attr( trailingslashit( home_url( '/' ) ) ); ?>">
 				</div>
 			</div>
 		</article>
@@ -142,7 +142,7 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 		</div>
 
 		<div class="gps-hero-links">
-			<?php if ( ! $gps_gsc_connected ) : ?>
+			<?php if ( ! $gpagespeed_gsc_connected ) : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="gpagespeed_gsc_connect">
 					<?php wp_nonce_field( 'gpagespeed_gsc_connect_action', 'gpagespeed_gsc_connect_nonce' ); ?>
@@ -168,24 +168,24 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 		</div>
 
 		<div id="gps-gsc-stats-panel" class="gps-mt-16">
-			<?php if ( is_array( $gps_gsc_stats ) && ! empty( $gps_gsc_stats['fetched_at'] ) ) : ?>
+			<?php if ( is_array( $gpagespeed_gsc_stats ) && ! empty( $gpagespeed_gsc_stats['fetched_at'] ) ) : ?>
 				<p class="gps-muted gps-mb-12">
 					<?php
 					printf(
 						/* translators: 1: date range, 2: timestamp */
 						esc_html__( 'Period: %1$s (updated %2$s)', 'gpagespeed' ),
-						esc_html( (string) ( $gps_gsc_stats['period'] ?? '' ) ),
-						esc_html( (string) ( $gps_gsc_stats['fetched_at'] ?? '' ) )
+						esc_html( (string) ( $gpagespeed_gsc_stats['period'] ?? '' ) ),
+						esc_html( (string) ( $gpagespeed_gsc_stats['fetched_at'] ?? '' ) )
 					);
 					?>
 				</p>
 				<div class="gps-cwv-grid" style="grid-template-columns:repeat(4,minmax(0,1fr));">
-					<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label"><?php esc_html_e( 'Total Clicks', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gps_gsc_stats['clicks'] ?? 0 ) ); ?></strong></div>
-					<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label"><?php esc_html_e( 'Impressions', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gps_gsc_stats['impressions'] ?? 0 ) ); ?></strong></div>
-					<div class="gps-cwv-tile"><span class="gps-cwv-label"><?php esc_html_e( 'Average CTR', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gps_gsc_stats['ctr'] ?? '0%' ) ); ?></strong></div>
-					<div class="gps-cwv-tile"><span class="gps-cwv-label"><?php esc_html_e( 'Avg. Position', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gps_gsc_stats['position'] ?? 0 ) ); ?></strong></div>
+					<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label"><?php esc_html_e( 'Total Clicks', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gpagespeed_gsc_stats['clicks'] ?? 0 ) ); ?></strong></div>
+					<div class="gps-cwv-tile gps-cwv-tile--good"><span class="gps-cwv-label"><?php esc_html_e( 'Impressions', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gpagespeed_gsc_stats['impressions'] ?? 0 ) ); ?></strong></div>
+					<div class="gps-cwv-tile"><span class="gps-cwv-label"><?php esc_html_e( 'Average CTR', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gpagespeed_gsc_stats['ctr'] ?? '0%' ) ); ?></strong></div>
+					<div class="gps-cwv-tile"><span class="gps-cwv-label"><?php esc_html_e( 'Avg. Position', 'gpagespeed' ); ?></span><strong class="gps-cwv-val"><?php echo esc_html( (string) ( $gpagespeed_gsc_stats['position'] ?? 0 ) ); ?></strong></div>
 				</div>
-				<?php if ( ! empty( $gps_gsc_stats['queries'] ) && is_array( $gps_gsc_stats['queries'] ) ) : ?>
+				<?php if ( ! empty( $gpagespeed_gsc_stats['queries'] ) && is_array( $gpagespeed_gsc_stats['queries'] ) ) : ?>
 					<div class="gps-table-wrap gps-mt-16">
 						<table class="gps-table">
 							<thead>
@@ -198,13 +198,13 @@ $gps_gsc_sitemaps  = 'https://search.google.com/search-console/sitemaps?resource
 								</tr>
 							</thead>
 							<tbody>
-								<?php foreach ( $gps_gsc_stats['queries'] as $gps_q ) : ?>
+								<?php foreach ( $gpagespeed_gsc_stats['queries'] as $gpagespeed_q ) : ?>
 									<tr>
-										<td><?php echo esc_html( (string) ( $gps_q['query'] ?? '' ) ); ?></td>
-										<td><?php echo esc_html( (string) ( $gps_q['clicks'] ?? 0 ) ); ?></td>
-										<td><?php echo esc_html( (string) ( $gps_q['impressions'] ?? 0 ) ); ?></td>
-										<td><?php echo esc_html( (string) ( $gps_q['ctr'] ?? '0%' ) ); ?></td>
-										<td><?php echo esc_html( (string) ( $gps_q['position'] ?? 0 ) ); ?></td>
+										<td><?php echo esc_html( (string) ( $gpagespeed_q['query'] ?? '' ) ); ?></td>
+										<td><?php echo esc_html( (string) ( $gpagespeed_q['clicks'] ?? 0 ) ); ?></td>
+										<td><?php echo esc_html( (string) ( $gpagespeed_q['impressions'] ?? 0 ) ); ?></td>
+										<td><?php echo esc_html( (string) ( $gpagespeed_q['ctr'] ?? '0%' ) ); ?></td>
+										<td><?php echo esc_html( (string) ( $gpagespeed_q['position'] ?? 0 ) ); ?></td>
 									</tr>
 								<?php endforeach; ?>
 							</tbody>

@@ -4,56 +4,56 @@
  *
  * @package GPageSpeed
  *
- * @var array<string, mixed> $gps_opts
- * @var array<string, array> $gps_summary
- * @var array<string, mixed> $gps_assets
+ * @var array<string, mixed> $gpagespeed_opts
+ * @var array<string, array> $gpagespeed_summary
+ * @var array<string, mixed> $gpagespeed_assets
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$gps_total_active = ( $gps_summary['seo']['active'] ?? 0 ) + $gps_summary['environment']['active'] + $gps_summary['frontend']['active'] + $gps_summary['media']['active'];
-$gps_total_all    = max( 1, ( $gps_summary['seo']['total'] ?? 0 ) + $gps_summary['environment']['total'] + $gps_summary['frontend']['total'] + $gps_summary['media']['total'] );
-$gps_pct          = (int) round( ( $gps_total_active / $gps_total_all ) * 100 );
-$gps_dash_offset  = (int) round( 251.2 - ( 251.2 * $gps_pct / 100 ) );
+$gpagespeed_total_active = ( $gpagespeed_summary['seo']['active'] ?? 0 ) + $gpagespeed_summary['environment']['active'] + $gpagespeed_summary['frontend']['active'] + $gpagespeed_summary['media']['active'];
+$gpagespeed_total_all    = max( 1, ( $gpagespeed_summary['seo']['total'] ?? 0 ) + $gpagespeed_summary['environment']['total'] + $gpagespeed_summary['frontend']['total'] + $gpagespeed_summary['media']['total'] );
+$gpagespeed_pct          = (int) round( ( $gpagespeed_total_active / $gpagespeed_total_all ) * 100 );
+$gpagespeed_dash_offset  = (int) round( 251.2 - ( 251.2 * $gpagespeed_pct / 100 ) );
 
-$gps_htaccess_ok = \GPageSpeed\Htaccess::is_writable();
-$gps_webp_ok     = \GPageSpeed\Media::supports_webp();
-$gps_driver      = \GPageSpeed\Media::get_image_driver();
-$gps_media_stats = \GPageSpeed\Media::get_library_stats();
-$gps_history     = \GPageSpeed\Pagespeed::get_history();
-$gps_latest_psi  = $gps_history[0] ?? null;
+$gpagespeed_htaccess_ok = \GPageSpeed\Htaccess::is_writable();
+$gpagespeed_webp_ok     = \GPageSpeed\Media::supports_webp();
+$gpagespeed_driver      = \GPageSpeed\Media::get_image_driver();
+$gpagespeed_media_stats = \GPageSpeed\Media::get_library_stats();
+$gpagespeed_history     = \GPageSpeed\Pagespeed::get_history();
+$gpagespeed_latest_psi  = $gpagespeed_history[0] ?? null;
 
-$gps_category_cards = array(
+$gpagespeed_category_cards = array(
 	array(
 		'tab'    => 'search-console',
 		'title'  => __( 'SEO, Search Console & Sitemap', 'gpagespeed' ),
 		'desc'   => __( 'Google Search Console connect, Search Appearance titles/schema, and XML Sitemap generator.', 'gpagespeed' ),
-		'active' => $gps_summary['seo']['active'] ?? 0,
-		'total'  => $gps_summary['seo']['total'] ?? 5,
+		'active' => $gpagespeed_summary['seo']['active'] ?? 0,
+		'total'  => $gpagespeed_summary['seo']['total'] ?? 5,
 		'accent' => 'blue',
 	),
 	array(
 		'tab'    => 'environment',
 		'title'  => __( 'Environment', 'gpagespeed' ),
 		'desc'   => __( 'GZIP, Browser Caching (Immutable/ETag), Keep-Alive, CDN, Heartbeat API, Database hygiene, and HTTPS.', 'gpagespeed' ),
-		'active' => $gps_summary['environment']['active'],
-		'total'  => $gps_summary['environment']['total'],
+		'active' => $gpagespeed_summary['environment']['active'],
+		'total'  => $gpagespeed_summary['environment']['total'],
 		'accent' => 'blue',
 	),
 	array(
 		'tab'    => 'frontend',
 		'title'  => __( 'Frontend', 'gpagespeed' ),
 		'desc'   => __( 'HTML/CSS/JS minification, Inline small CSS, Defer & Delay 3rd-party JS, Preconnect, Web Fonts, and bloat cleanup.', 'gpagespeed' ),
-		'active' => $gps_summary['frontend']['active'],
-		'total'  => $gps_summary['frontend']['total'],
+		'active' => $gpagespeed_summary['frontend']['active'],
+		'total'  => $gpagespeed_summary['frontend']['total'],
 		'accent' => 'emerald',
 	),
 	array(
 		'tab'    => 'media',
 		'title'  => __( 'Media', 'gpagespeed' ),
 		'desc'   => __( 'Lazy Load, LCP Preload, Explicit CLS Dimensions, YouTube Facades, GD/Imagick compression, and WebP.', 'gpagespeed' ),
-		'active' => $gps_summary['media']['active'],
-		'total'  => $gps_summary['media']['total'],
+		'active' => $gpagespeed_summary['media']['active'],
+		'total'  => $gpagespeed_summary['media']['total'],
 		'accent' => 'crimson',
 	),
 );
@@ -68,8 +68,8 @@ $gps_category_cards = array(
 				printf(
 					/* translators: 1: active optimizations count, 2: total optimizations count */
 					esc_html__( '%1$d of %2$d core SEO, GTmetrix, and Core Web Vitals optimizations are currently active. GPageSpeed operates without page-cache conflicts, custom REST endpoints, or background telemetry.', 'gpagespeed' ),
-					(int) $gps_total_active,
-					(int) $gps_total_all
+					(int) $gpagespeed_total_active,
+					(int) $gpagespeed_total_all
 				);
 				?>
 			</p>
@@ -86,29 +86,29 @@ $gps_category_cards = array(
 			</div>
 		</div>
 
-		<div class="gps-gauge" aria-label="<?php echo esc_attr( sprintf( '%d%%', $gps_pct ) ); ?>">
+		<div class="gps-gauge" aria-label="<?php echo esc_attr( sprintf( '%d%%', $gpagespeed_pct ) ); ?>">
 			<svg viewBox="0 0 100 100" class="gps-gauge-svg" aria-hidden="true">
 				<circle cx="50" cy="50" r="40" class="gps-gauge-track" />
-				<circle cx="50" cy="50" r="40" class="gps-gauge-fill" stroke-dasharray="251.2" stroke-dashoffset="<?php echo esc_attr( (string) $gps_dash_offset ); ?>" />
+				<circle cx="50" cy="50" r="40" class="gps-gauge-fill" stroke-dasharray="251.2" stroke-dashoffset="<?php echo esc_attr( (string) $gpagespeed_dash_offset ); ?>" />
 			</svg>
 			<div class="gps-gauge-center">
-				<strong><?php echo esc_html( (string) $gps_pct ); ?>%</strong>
+				<strong><?php echo esc_html( (string) $gpagespeed_pct ); ?>%</strong>
 				<span><?php esc_html_e( 'Active', 'gpagespeed' ); ?></span>
 			</div>
 		</div>
 	</div>
 
 	<div class="gps-grid-2">
-		<?php foreach ( $gps_category_cards as $gps_card ) : ?>
+		<?php foreach ( $gpagespeed_category_cards as $gpagespeed_card ) : ?>
 			<article class="gps-card gps-card--stat">
 				<div class="gps-card-head">
-					<h3><?php echo esc_html( $gps_card['title'] ); ?></h3>
-					<span class="gps-pill gps-pill--<?php echo esc_attr( $gps_card['accent'] ); ?>">
-						<?php echo esc_html( $gps_card['active'] . '/' . $gps_card['total'] ); ?>
+					<h3><?php echo esc_html( $gpagespeed_card['title'] ); ?></h3>
+					<span class="gps-pill gps-pill--<?php echo esc_attr( $gpagespeed_card['accent'] ); ?>">
+						<?php echo esc_html( $gpagespeed_card['active'] . '/' . $gpagespeed_card['total'] ); ?>
 					</span>
 				</div>
-				<p class="gps-muted"><?php echo esc_html( $gps_card['desc'] ); ?></p>
-				<a class="gps-text-link" href="<?php echo esc_url( admin_url( 'admin.php?page=gpagespeed&tab=' . $gps_card['tab'] ) ); ?>">
+				<p class="gps-muted"><?php echo esc_html( $gpagespeed_card['desc'] ); ?></p>
+				<a class="gps-text-link" href="<?php echo esc_url( admin_url( 'admin.php?page=gpagespeed&tab=' . $gpagespeed_card['tab'] ) ); ?>">
 					<?php esc_html_e( 'Manage settings', 'gpagespeed' ); ?> &rarr;
 				</a>
 			</article>
@@ -127,12 +127,12 @@ $gps_category_cards = array(
 				</div>
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'Image Engine', 'gpagespeed' ); ?></dt>
-					<dd><?php echo esc_html( $gps_driver ); ?></dd>
+					<dd><?php echo esc_html( $gpagespeed_driver ); ?></dd>
 				</div>
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'Native WebP Encoding', 'gpagespeed' ); ?></dt>
 					<dd>
-						<?php if ( $gps_webp_ok ) : ?>
+						<?php if ( $gpagespeed_webp_ok ) : ?>
 							<span class="gps-badge gps-badge--ok"><?php esc_html_e( 'Supported', 'gpagespeed' ); ?></span>
 						<?php else : ?>
 							<span class="gps-badge gps-badge--warn"><?php esc_html_e( 'Unavailable', 'gpagespeed' ); ?></span>
@@ -142,7 +142,7 @@ $gps_category_cards = array(
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( '.htaccess Writable', 'gpagespeed' ); ?></dt>
 					<dd>
-						<?php if ( $gps_htaccess_ok ) : ?>
+						<?php if ( $gpagespeed_htaccess_ok ) : ?>
 							<span class="gps-badge gps-badge--ok"><?php esc_html_e( 'Writable', 'gpagespeed' ); ?></span>
 						<?php else : ?>
 							<span class="gps-badge gps-badge--neutral"><?php esc_html_e( 'Read-only / Non-Apache', 'gpagespeed' ); ?></span>
@@ -156,8 +156,8 @@ $gps_category_cards = array(
 						printf(
 							/* translators: 1: file count, 2: formatted size */
 							esc_html__( '%1$d files (%2$s)', 'gpagespeed' ),
-							(int) $gps_assets['files'],
-							esc_html( (string) $gps_assets['formatted'] )
+							(int) $gpagespeed_assets['files'],
+							esc_html( (string) $gpagespeed_assets['formatted'] )
 						);
 						?>
 					</dd>
@@ -172,26 +172,26 @@ $gps_category_cards = array(
 			<dl class="gps-dl">
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'JPEG/PNG Library Items', 'gpagespeed' ); ?></dt>
-					<dd><?php echo esc_html( (string) $gps_media_stats['total'] ); ?></dd>
+					<dd><?php echo esc_html( (string) $gpagespeed_media_stats['total'] ); ?></dd>
 				</div>
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'Optimized Images', 'gpagespeed' ); ?></dt>
-					<dd><?php echo esc_html( $gps_media_stats['compressed'] . ' / ' . $gps_media_stats['total'] ); ?></dd>
+					<dd><?php echo esc_html( $gpagespeed_media_stats['compressed'] . ' / ' . $gpagespeed_media_stats['total'] ); ?></dd>
 				</div>
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'WebP Copies Generated', 'gpagespeed' ); ?></dt>
-					<dd><?php echo esc_html( $gps_media_stats['webp'] . ' / ' . $gps_media_stats['total'] ); ?></dd>
+					<dd><?php echo esc_html( $gpagespeed_media_stats['webp'] . ' / ' . $gpagespeed_media_stats['total'] ); ?></dd>
 				</div>
 				<div class="gps-dl-row">
 					<dt><?php esc_html_e( 'Last PageSpeed Score', 'gpagespeed' ); ?></dt>
 					<dd>
-						<?php if ( is_array( $gps_latest_psi ) ) : ?>
+						<?php if ( is_array( $gpagespeed_latest_psi ) ) : ?>
 							<?php
-							$gps_psi_score = (int) ( $gps_latest_psi['score'] ?? 0 );
-							$gps_psi_cls   = $gps_psi_score >= 90 ? 'ok' : ( $gps_psi_score >= 50 ? 'warn' : 'bad' );
+							$gpagespeed_psi_score = (int) ( $gpagespeed_latest_psi['score'] ?? 0 );
+							$gpagespeed_psi_cls   = $gpagespeed_psi_score >= 90 ? 'ok' : ( $gpagespeed_psi_score >= 50 ? 'warn' : 'bad' );
 							?>
-							<span class="gps-badge gps-badge--<?php echo esc_attr( $gps_psi_cls ); ?>">
-								<?php echo esc_html( $gps_psi_score . '/100 (' . strtoupper( (string) ( $gps_latest_psi['strategy'] ?? 'mobile' ) ) . ')' ); ?>
+							<span class="gps-badge gps-badge--<?php echo esc_attr( $gpagespeed_psi_cls ); ?>">
+								<?php echo esc_html( $gpagespeed_psi_score . '/100 (' . strtoupper( (string) ( $gpagespeed_latest_psi['strategy'] ?? 'mobile' ) ) . ')' ); ?>
 							</span>
 						<?php else : ?>
 							<span class="gps-muted"><?php esc_html_e( 'Not tested yet', 'gpagespeed' ); ?></span>

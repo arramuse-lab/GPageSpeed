@@ -184,14 +184,14 @@ class Admin {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'gpagespeed' ) );
 		}
 
-		$gps_tabs       = $this->get_tabs();
-		$gps_active_tab = $this->get_active_tab();
-		$gps_opts       = Options::all();
-		$gps_summary    = Options::get_summary_counts();
-		$gps_assets     = Assets_Store::stats();
+		$gpagespeed_tabs       = $this->get_tabs();
+		$gpagespeed_active_tab = $this->get_active_tab();
+		$gpagespeed_opts       = Options::all();
+		$gpagespeed_summary    = Options::get_summary_counts();
+		$gpagespeed_assets     = Assets_Store::stats();
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$gps_notice_code = isset( $_GET['gps_notice'] ) ? sanitize_key( wp_unslash( $_GET['gps_notice'] ) ) : '';
+		$gpagespeed_notice_code = isset( $_GET['gps_notice'] ) ? sanitize_key( wp_unslash( $_GET['gps_notice'] ) ) : '';
 
 		include GPAGESPEED_DIR . 'admin/views/layout.php';
 	}
@@ -229,13 +229,10 @@ class Admin {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized.', 'gpagespeed' ) ), 403 );
 		}
 
-		$raw_tasks = isset( $_POST['tasks'] ) ? (array) wp_unslash( $_POST['tasks'] ) : array();
-		$tasks     = array_values(
-			array_intersect(
-				Database::TASKS,
-				array_map( 'sanitize_key', $raw_tasks )
-			)
-		);
+		$raw_tasks = isset( $_POST['tasks'] ) && is_array( $_POST['tasks'] )
+			? array_map( 'sanitize_key', wp_unslash( $_POST['tasks'] ) )
+			: array();
+		$tasks     = array_values( array_intersect( Database::TASKS, $raw_tasks ) );
 
 		if ( empty( $tasks ) ) {
 			wp_send_json_error(
@@ -383,7 +380,7 @@ class Admin {
 
 		check_admin_referer( 'gpagespeed_import_action', 'gpagespeed_import_nonce' );
 
-		$raw_json = isset( $_POST['gpagespeed_import_json'] ) ? (string) wp_unslash( $_POST['gpagespeed_import_json'] ) : '';
+		$raw_json = isset( $_POST['gpagespeed_import_json'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gpagespeed_import_json'] ) ) : '';
 		$ok       = '' !== trim( $raw_json ) && Options::import_json( $raw_json );
 
 		$redirect = add_query_arg(

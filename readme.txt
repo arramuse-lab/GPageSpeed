@@ -2,7 +2,7 @@
 Contributors: arramuse
 Tags: performance, pagespeed, gtmetrix, core web vitals, webp
 Requires at least: 6.4
-Tested up to: 6.7
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv2 or later
@@ -46,6 +46,15 @@ No. The plugin collects zero telemetry. External requests to Google PageSpeed In
 == Privacy ==
 
 GPageSpeed does not collect visitor data or send plugin telemetry. When an administrator runs a speed test or enables scheduled monitoring, only the configured public page URL is sent to Google PageSpeed Insights v5 or GTmetrix REST API v2.0.
+
+== External services ==
+
+This plugin connects to optional external APIs strictly when configured or triggered by an administrator:
+
+* **Google PageSpeed Insights API v5 (`https://www.googleapis.com/pagespeedonline/v5/runPagespeed`):** Sends the public page URL requested by the administrator to retrieve Lighthouse and CrUX performance metrics. Subject to [Google Terms of Service](https://policies.google.com/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
+* **Google Search Console & OAuth 2.0 (`https://accounts.google.com`, `https://oauth2.googleapis.com`, `https://www.googleapis.com/webmasters/v3/`):** Optional connection configured with the site owner's own Google Cloud OAuth credentials to submit XML sitemaps and fetch 28-day search performance statistics. Subject to [Google APIs Terms of Service](https://developers.google.com/terms) and [Google Privacy Policy](https://policies.google.com/privacy).
+* **GTmetrix REST API v2.0 (`https://gtmetrix.com/api/2.0/`):** Optional connection used only when the site owner enters a GTmetrix API key and selects the GTmetrix engine to test a public URL. Subject to [GTmetrix Terms of Service](https://gtmetrix.com/terms-of-service.html) and [GTmetrix Privacy Policy](https://gtmetrix.com/privacy-policy.html).
+* **YouTube Poster Thumbnails (`https://i.ytimg.com` & `https://www.youtube-nocookie.com`):** Used only when the administrator enables the optional YouTube Facade feature on pages that already embed YouTube videos. Subject to [YouTube Terms of Service](https://www.youtube.com/t/terms).
 
 == Changelog ==
 

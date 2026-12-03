@@ -498,7 +498,7 @@ msgid "Disable WordPress Core Emojis"
 msgstr ""
 
 #: admin/views/tab-frontend.php:205
-msgid "Removes wp-emoji-release.min.js, inline emoji styles, and the s.w.org DNS prefetch request."
+msgid "Removes wp-emoji-release.min.js, inline emoji styles, and the WordPress core emoji DNS prefetch request."
 msgstr ""
 
 #: admin/views/tab-frontend.php:215

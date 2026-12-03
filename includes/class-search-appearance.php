@@ -595,7 +595,7 @@ class Search_Appearance {
 
 		$title     = isset( $_POST['gpagespeed_seo_title'] ) ? sanitize_text_field( wp_unslash( $_POST['gpagespeed_seo_title'] ) ) : '';
 		$desc      = isset( $_POST['gpagespeed_seo_desc'] ) ? sanitize_textarea_field( wp_unslash( $_POST['gpagespeed_seo_desc'] ) ) : '';
-		$canonical = isset( $_POST['gpagespeed_seo_canonical'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['gpagespeed_seo_canonical'] ) ) ) : '';
+		$canonical = isset( $_POST['gpagespeed_seo_canonical'] ) ? esc_url_raw( wp_unslash( $_POST['gpagespeed_seo_canonical'] ) ) : '';
 		$noindex   = ! empty( $_POST['gpagespeed_seo_noindex'] ) ? 1 : 0;
 		$nofollow  = ! empty( $_POST['gpagespeed_seo_nofollow'] ) ? 1 : 0;
 

@@ -182,7 +182,7 @@ class Frontend {
 				$urls,
 				static function ( $item ) {
 					$href = is_array( $item ) ? (string) ( $item['href'] ?? '' ) : (string) $item;
-					return false === strpos( $href, 'https://s.w.org/images/core/emoji/' );
+					return false === strpos( $href, '/images/core/emoji/' );
 				}
 			)
 		);
@@ -446,6 +446,7 @@ class Frontend {
 			}
 		}
 
+		// phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet -- Output-buffer HTML post-processor combining already-enqueued local stylesheets.
 		$replacement = '<link rel="stylesheet" href="' . esc_url( $bundle_url ) . '" media="all">';
 		if ( Options::is_enabled( 'preload_combined_css' ) ) {
 			$replacement = '<link rel="preload" as="style" href="' . esc_url( $bundle_url ) . '">' . "\n" . $replacement;
