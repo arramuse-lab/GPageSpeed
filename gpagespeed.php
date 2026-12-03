@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       GPageSpeed
  * Plugin URI:        https://github.com/arramuse-lab/GPageSpeed
- * Description:       Search Engine Optimizations Assistant - Lightweight speed plugin for Core Web Vitals, PageSpeed, media, DB hygiene, zero caching conflicts.
+ * Description:       Search Engine Optimizations Assistant - lightweight your website speed by optimization website Core Web Vitals, Google PageSpeed Insights, frontend minification, media optimization, and GTMetrix SEO audit for better rangking your website  at Search Engine.
  * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      7.4

@@ -5,7 +5,7 @@
 <h1 align="center">GPageSpeed</h1>
 
 <p align="center">
-  Search Engine Optimizations Assistant - Lightweight Your Website WordPress speed optimization plugin for Core Web Vitals, Google PageSpeed Insights, frontend minification, media optimization, and database hygiene , zero caching conflicts, for better rangking and make your website first page at Search Engine.
+  Search Engine Optimizations Assistant - lightweight your website speed by optimization website Core Web Vitals, Google PageSpeed Insights, frontend minification, media optimization, and GTMetrix SEO audit for better rangking your website  at Search Engine.
 </p>
 
 <p align="center">
