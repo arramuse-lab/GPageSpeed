@@ -220,10 +220,6 @@ class Frontend {
 			return $tag;
 		}
 
-		if ( preg_match( '/\b(?:defer|async)\b/i', $tag ) || preg_match( '/type=["\']module["\']/i', $tag ) ) {
-			return $tag;
-		}
-
 		$excluded = array_merge(
 			array( 'admin-bar' ),
 			(array) Options::get( 'defer_js_exclude', array() )
@@ -234,7 +230,18 @@ class Frontend {
 			return $tag;
 		}
 
-		return str_replace( '<script ', '<script defer ', $tag );
+		return preg_replace_callback(
+			'/<script\b([^>]*\bsrc\s*=\s*["\'][^"\']+["\'][^>]*)>/i',
+			static function ( $m ) {
+				$open_tag = $m[0];
+				$attrs    = $m[1];
+				if ( preg_match( '/\b(?:defer|async)\b/i', $attrs ) || preg_match( '/\btype\s*=\s*["\']module["\']/i', $attrs ) ) {
+					return $open_tag;
+				}
+				return '<script defer' . $attrs . '>';
+			},
+			$tag
+		) ?? $tag;
 	}
 
 	/**
@@ -664,13 +671,19 @@ class Frontend {
 			return $html;
 		}
 
-		$max_bytes = (int) apply_filters( 'gpagespeed_inline_css_max_bytes', 4096 );
-		$excluded  = array_merge(
+		$max_bytes       = (int) apply_filters( 'gpagespeed_inline_css_max_bytes', 4096 );
+		$max_total_bytes = (int) apply_filters( 'gpagespeed_inline_css_max_total_bytes', 16384 );
+		$inlined_total   = 0;
+		$excluded        = array_merge(
 			array( 'admin-bar', 'dashicons' ),
 			(array) Options::get( 'minify_css_exclude', array() )
 		);
 
 		foreach ( $matches[0] as $tag ) {
+			if ( $inlined_total >= $max_total_bytes ) {
+				break;
+			}
+
 			if ( preg_match( '/media=["\']([^"\']+)["\']/i', $tag, $media_m ) ) {
 				$media = strtolower( trim( $media_m[1] ) );
 				if ( '' !== $media && 'all' !== $media && 'screen' !== $media ) {
@@ -725,8 +738,14 @@ class Frontend {
 				continue;
 			}
 
-			$style_tag = '<style>' . $min . '</style>';
-			$html      = str_replace( $tag, $style_tag, $html );
+			$min_len = strlen( $min );
+			if ( ( $inlined_total + $min_len ) > $max_total_bytes ) {
+				continue;
+			}
+
+			$style_tag      = '<style>' . $min . '</style>';
+			$html           = str_replace( $tag, $style_tag, $html );
+			$inlined_total += $min_len;
 		}
 
 		return $html;
@@ -750,6 +769,12 @@ class Frontend {
 			return $html;
 		}
 
+		// Automatically pair inline fbq() calls when fbevents is delayed to prevent ReferenceError.
+		$lower_keywords = array_map( 'strtolower', $keywords );
+		if ( in_array( 'fbevents', $lower_keywords, true ) && ! in_array( 'fbq(', $lower_keywords, true ) ) {
+			$keywords[] = 'fbq(';
+		}
+
 		$delayed_count = 0;
 
 		$html = preg_replace_callback(
@@ -769,6 +794,17 @@ class Frontend {
 
 				// Never delay core jQuery or GPageSpeed own scripts.
 				if ( preg_match( '/jquery(?:-core|-migrate)?(?:\.min)?\.js|gpagespeed/i', $attrs ) ) {
+					return $full;
+				}
+
+				// Never delay synchronous inline Google Consent Mode v2 default bootstrap scripts.
+				if (
+					! preg_match( '/\bsrc\s*=/i', $attrs ) &&
+					(
+						preg_match( '/\bid=["\'][^"\']*consent-mode[^"\']*["\']/i', $attrs ) ||
+						preg_match( '/\bgtag\s*\(\s*["\']consent["\']\s*,\s*["\']default["\']/i', $body )
+					)
+				) {
 					return $full;
 				}
 
@@ -800,7 +836,7 @@ class Frontend {
 		}
 
 		// Passive-only interaction loader (zero unload handlers for 100% bfcache compliance).
-		$loader = '<script>(function(){var d=false,e=["pointerdown","keydown","touchstart","scroll","mousemove"];function r(){if(d)return;d=true;e.forEach(function(t){window.removeEventListener(t,r,{passive:true});});document.querySelectorAll(\'script[type="gps/delayed"]\').forEach(function(s){var n=document.createElement("script");Array.prototype.slice.call(s.attributes).forEach(function(a){if(a.name!=="type"&&a.name!=="data-gps-src")n.setAttribute(a.name,a.value);});var src=s.getAttribute("data-gps-src");if(src){n.src=src;n.async=false;}else{n.text=s.textContent;}s.parentNode.replaceChild(n,s);});}e.forEach(function(t){window.addEventListener(t,r,{passive:true,once:true});});setTimeout(r,5000);})();</script>';
+		$loader = '<script>(function(){var d=false,e=["pointerdown","keydown","touchstart","scroll","mousemove"];function r(){if(d)return;d=true;e.forEach(function(t){window.removeEventListener(t,r,{passive:true});});document.querySelectorAll(\'script[type="gps/delayed"]\').forEach(function(s){var n=document.createElement("script"),src=s.getAttribute("data-gps-src");Array.prototype.slice.call(s.attributes).forEach(function(a){if(a.name!=="type"&&a.name!=="data-gps-src"&&(!src||a.name!=="async"))n.setAttribute(a.name,a.value);});if(src){n.src=src;n.async=false;}else{n.text=s.textContent;}s.parentNode.replaceChild(n,s);});}e.forEach(function(t){window.addEventListener(t,r,{passive:true,once:true});});setTimeout(r,5000);})();</script>';
 
 		$pos = strripos( $html, '</body>' );
 		if ( false !== $pos ) {

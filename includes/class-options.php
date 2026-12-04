@@ -110,7 +110,7 @@ class Options {
 			'defer_js'                     => 0,
 			'defer_js_exclude'             => array( 'jquery-core', 'jquery-migrate' ),
 			'delay_js'                     => 0,
-			'delay_js_keywords'            => array( 'googletagmanager', 'google-analytics', 'gtag', 'fbevents', 'hotjar', 'crisp', 'tawk', 'intercom', 'adsense' ),
+			'delay_js_keywords'            => array( 'googletagmanager', 'google-analytics', 'gtag', 'fbevents', 'fbq(', 'hotjar', 'crisp', 'tawk', 'intercom', 'adsense' ),
 			'optimize_web_fonts'           => 0,
 			'preconnect_urls'              => array(),
 			'fonts_preload_urls'           => array(),

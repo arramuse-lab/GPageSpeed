@@ -32,9 +32,9 @@ class Sitemap {
 		// Intercept sitemap & XSL requests early on parse_request (permalink-agnostic).
 		add_action( 'parse_request', array( $this, 'handle_request' ), 1 );
 
-		// Inject Sitemap directive into dynamic WordPress robots.txt.
+		// Inject Sitemap directive into dynamic WordPress robots.txt after other SEO plugins.
 		if ( Options::is_enabled( 'sitemap_add_to_robots' ) ) {
-			add_filter( 'robots_txt', array( $this, 'append_to_robots_txt' ), 20, 2 );
+			add_filter( 'robots_txt', array( $this, 'append_to_robots_txt' ), 99999, 2 );
 		}
 	}
 
@@ -57,7 +57,7 @@ class Sitemap {
 	}
 
 	/**
-	 * Append Sitemap directive to dynamic robots.txt output.
+	 * Append Sitemap directive to dynamic robots.txt output without duplicating existing entries.
 	 *
 	 * @param mixed $output Robots.txt content.
 	 * @param mixed $public Site visibility flag.
@@ -72,6 +72,25 @@ class Sitemap {
 		$line = 'Sitemap: ' . esc_url_raw( self::get_index_url() );
 		if ( false === stripos( $output, $line ) ) {
 			$output = rtrim( $output ) . "\n\n" . $line . "\n";
+		}
+
+		// Deduplicate exact duplicate Sitemap directives if another plugin appended the same URL.
+		$seen  = array();
+		$lines = preg_split( "/\r\n|\n|\r/", $output );
+		if ( is_array( $lines ) ) {
+			$clean = array();
+			foreach ( $lines as $row ) {
+				$trimmed = trim( $row );
+				if ( 0 === stripos( $trimmed, 'Sitemap:' ) ) {
+					$key = strtolower( preg_replace( '/\s+/', ' ', $trimmed ) ?? $trimmed );
+					if ( isset( $seen[ $key ] ) ) {
+						continue;
+					}
+					$seen[ $key ] = true;
+				}
+				$clean[] = $row;
+			}
+			$output = implode( "\n", $clean );
 		}
 
 		return $output;
@@ -105,12 +124,14 @@ class Sitemap {
 
 		// Styled XSL stylesheet for browser viewing.
 		if ( 'sitemap-style.xsl' === $slug ) {
+			self::disable_page_cache_for_xml();
 			$this->render_xsl();
 			exit;
 		}
 
 		// Main Sitemap Index.
 		if ( 'sitemap.xml' === $slug || 'sitemap_index.xml' === $slug ) {
+			self::disable_page_cache_for_xml();
 			$this->render_index();
 			exit;
 		}
@@ -120,9 +141,24 @@ class Sitemap {
 			$target = sanitize_key( $matches[1] );
 			$page   = '' !== $matches[2] ? max( 1, (int) $matches[2] ) : 1;
 
+			self::disable_page_cache_for_xml();
 			if ( $this->render_sub_sitemap( $target, $page ) ) {
 				exit;
 			}
+		}
+	}
+
+	/**
+	 * Signal page caching plugins not to append HTML comments or cache XML sitemaps as HTML.
+	 */
+	private static function disable_page_cache_for_xml() {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard WordPress caching plugin constant.
+			define( 'DONOTCACHEPAGE', true );
+		}
+		if ( ! defined( 'DONOTMINIFY' ) ) {
+			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard WordPress caching plugin constant.
+			define( 'DONOTMINIFY', true );
 		}
 	}
 

@@ -110,8 +110,9 @@ class Parser {
 		// 3. Google Fonts combining, Preconnect origins, local font preloads, and DNS prefetch hints.
 		$html = Fonts_Dns::process( $html );
 
-		// 4. Add missing image width/height (CLS prevention), YouTube facades, and LCP image preload.
+		// 4. Add missing image width/height (CLS prevention), normalize duplicate attributes, YouTube facades, and LCP image preload.
 		$html = Media::add_missing_image_dimensions( $html );
+		$html = Media::normalize_img_attributes( $html );
 		$html = Media::replace_youtube_with_facade( $html );
 		$html = Media::preload_lcp_image_in_html( $html );
 

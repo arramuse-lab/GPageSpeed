@@ -624,6 +624,115 @@ class Media {
 	}
 
 	/**
+	 * Deduplicate repeated loading/decoding attributes on <img> tags and resolve lazy+fetchpriority conflicts.
+	 *
+	 * @param mixed $html Rendered HTML document.
+	 * @return string
+	 */
+	public static function normalize_img_attributes( $html ) {
+		if ( ! is_string( $html ) || false === stripos( $html, '<img' ) ) {
+			return is_string( $html ) ? $html : '';
+		}
+
+		$protected = array();
+		$idx       = 0;
+		$html      = preg_replace_callback(
+			'/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i',
+			static function ( $m ) use ( &$protected, &$idx ) {
+				$token               = '<!--GPS_NORM_' . ( $idx++ ) . '-->';
+				$protected[ $token ] = $m[0];
+				return $token;
+			},
+			$html
+		) ?? $html;
+
+		$html = preg_replace_callback(
+			'/<img\b[^>]*>/i',
+			static function ( $m ) {
+				$tag = $m[0];
+
+				// If an image is marked fetchpriority="high", remove any conflicting loading="lazy".
+				if ( preg_match( '/\bfetchpriority\s*=\s*["\']high["\']/i', $tag ) ) {
+					$tag = preg_replace( '/\s+\bloading\s*=\s*["\']lazy["\']/i', '', $tag ) ?? $tag;
+				}
+
+				// Deduplicate repeated loading="..." or decoding="..." attributes (keep first occurrence).
+				foreach ( array( 'loading', 'decoding' ) as $attr ) {
+					$seen = false;
+					$tag  = preg_replace_callback(
+						'/\s+\b' . $attr . '\s*=\s*["\'][^"\']*["\']/i',
+						static function ( $am ) use ( &$seen ) {
+							if ( $seen ) {
+								return '';
+							}
+							$seen = true;
+							return $am[0];
+						},
+						$tag
+					) ?? $tag;
+				}
+
+				return $tag;
+			},
+			$html
+		) ?? $html;
+
+		if ( ! empty( $protected ) ) {
+			$html = strtr( $html, $protected );
+		}
+
+		return $html;
+	}
+
+	/**
+	 * Determine whether an <img> tag is a small icon, avatar, tracking pixel, or small logo that should not consume LCP priority.
+	 *
+	 * @param string $tag              Raw <img> HTML tag.
+	 * @param bool   $is_avatar_filter Whether currently executing inside WordPress get_avatar filter.
+	 * @return bool
+	 */
+	private static function is_non_lcp_image( string $tag, bool $is_avatar_filter = false ): bool {
+		if ( $is_avatar_filter ) {
+			return true;
+		}
+
+		if ( preg_match( '/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $sm ) ) {
+			$src = strtolower( html_entity_decode( $sm[1], ENT_QUOTES, 'UTF-8' ) );
+			if ( 0 === strpos( $src, 'data:' ) || false !== strpos( $src, '.svg' ) || false !== strpos( $src, 'gravatar.com/avatar' ) || false !== strpos( $src, 'facebook.com/tr' ) ) {
+				return true;
+			}
+		}
+
+		if ( preg_match( '/\bclass\s*=\s*["\']([^"\']+)["\']/i', $tag, $cm ) ) {
+			$cls = ' ' . strtolower( $cm[1] ) . ' ';
+			foreach ( array( ' avatar ', ' custom-logo ', ' site-logo ', ' emoji ', ' wp-smiley ' ) as $marker ) {
+				if ( false !== strpos( $cls, $marker ) ) {
+					return true;
+				}
+			}
+		}
+
+		if ( preg_match( '/\bstyle\s*=\s*["\']([^"\']+)["\']/i', $tag, $stm ) ) {
+			$style = strtolower( $stm[1] );
+			if ( false !== strpos( $style, 'display:none' ) || false !== strpos( $style, 'display: none' ) ) {
+				return true;
+			}
+			if ( preg_match( '/max-width\s*:\s*([0-9]+)\s*px/i', $style, $mwm ) && (int) $mwm[1] <= 300 ) {
+				return true;
+			}
+		}
+
+		if ( preg_match( '/\bwidth\s*=\s*["\']([0-9]+)["\']/i', $tag, $wm ) && (int) $wm[1] > 0 && (int) $wm[1] < 200 ) {
+			return true;
+		}
+		if ( preg_match( '/\bheight\s*=\s*["\']([0-9]+)["\']/i', $tag, $hm ) && (int) $hm[1] > 0 && (int) $hm[1] < 120 ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
 	 * Inject <link rel="preload" as="image" fetchpriority="high"> for the Largest Contentful Paint hero image.
 	 *
 	 * @param mixed $html Rendered HTML document.
@@ -638,23 +747,41 @@ class Media {
 			return $html;
 		}
 
-		$lcp_url = '';
+		$scan_html = $html;
+		if ( preg_match( '/<body\b[^>]*>([\s\S]*)$/i', $html, $body_m ) ) {
+			$scan_html = $body_m[1];
+		}
 
-		// Prefer an explicit fetchpriority="high" image already marked by Media or theme.
-		if ( preg_match( '/<img\b[^>]*fetchpriority=["\']high["\'][^>]*src=["\']([^"\']+)["\']/i', $html, $m ) ) {
-			$lcp_url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
-		} elseif ( preg_match( '/<img\b[^>]*src=["\']([^"\']+)["\'][^>]*fetchpriority=["\']high["\']/i', $html, $m ) ) {
-			$lcp_url = html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' );
-		} elseif ( preg_match( '/<body\b[^>]*>([\s\S]*)$/i', $html, $body_m ) ) {
-			// Fall back to the first non-excluded content image inside <body>.
-			$excluded = (array) Options::get( 'lazy_load_exclude_classes', array() );
-			if ( preg_match_all( '/<img\b[^>]*src=["\']([^"\']+)["\'][^>]*>/i', $body_m[1], $imgs, PREG_SET_ORDER ) ) {
-				foreach ( $imgs as $im ) {
-					$tag = $im[0];
-					$src = html_entity_decode( $im[1], ENT_QUOTES, 'UTF-8' );
-					if ( 0 === stripos( $src, 'data:' ) || false !== stripos( $src, '.svg' ) ) {
-						continue;
-					}
+		// Strip <script>, <noscript>, and <template> so hidden tracking pixels are never picked as LCP.
+		$scan_html = preg_replace( '/<(script|noscript|template)\b[^>]*>[\s\S]*?<\/\1>/i', '', $scan_html ) ?? $scan_html;
+
+		$excluded          = (array) Options::get( 'lazy_load_exclude_classes', array() );
+		$high_priority_url = '';
+		$featured_url      = '';
+		$first_content_url = '';
+		$fallback_high_url = '';
+
+		if ( preg_match_all( '/<img\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\'][^>]*>/i', $scan_html, $imgs, PREG_SET_ORDER ) ) {
+			foreach ( $imgs as $im ) {
+				$tag = $im[0];
+				$src = html_entity_decode( $im[1], ENT_QUOTES, 'UTF-8' );
+				if ( '' === $src || 0 === stripos( $src, 'data:' ) || false !== stripos( $src, '.svg' ) || false !== stripos( $src, 'gravatar.com/avatar' ) ) {
+					continue;
+				}
+
+				$is_high    = (bool) preg_match( '/\bfetchpriority\s*=\s*["\']high["\']/i', $tag );
+				$is_non_lcp = self::is_non_lcp_image( $tag, false );
+
+				if ( $is_high && ! $is_non_lcp && '' === $high_priority_url ) {
+					$high_priority_url = $src;
+					break;
+				}
+
+				if ( ! $is_non_lcp && '' === $featured_url && preg_match( '/\bclass\s*=\s*["\'][^"\']*\b(?:wp-post-image|attachment-post-thumbnail)\b/i', $tag ) ) {
+					$featured_url = $src;
+				}
+
+				if ( ! $is_non_lcp && '' === $first_content_url ) {
 					$skip = false;
 					if ( preg_match( '/\bclass=["\']([^"\']+)["\']/i', $tag, $cm ) ) {
 						$cls_list = preg_split( '/\s+/', trim( $cm[1] ) ) ?: array();
@@ -666,12 +793,21 @@ class Media {
 						}
 					}
 					if ( ! $skip ) {
-						$lcp_url = $src;
-						break;
+						$first_content_url = $src;
 					}
+				}
+
+				if ( $is_high && '' === $fallback_high_url && ! preg_match( '/\bwidth\s*=\s*["\']1["\']/i', $tag ) ) {
+					$fallback_high_url = $src;
 				}
 			}
 		}
+
+		$lcp_url = '' !== $high_priority_url
+			? $high_priority_url
+			: ( '' !== $featured_url
+				? $featured_url
+				: ( '' !== $first_content_url ? $first_content_url : $fallback_high_url ) );
 
 		if ( '' === $lcp_url || 0 === stripos( $lcp_url, 'data:' ) ) {
 			return $html;
@@ -782,34 +918,38 @@ class Media {
 
 		$excluded_classes = (array) Options::get( 'lazy_load_exclude_classes', array() );
 		$lcp_skip_count   = (int) Options::get( 'lazy_load_lcp_skip', 1 );
+		$is_avatar_filter = function_exists( 'current_filter' ) && 'get_avatar' === current_filter();
 
 		// Process <img> tags.
 		if ( false !== stripos( $html, '<img' ) ) {
 			$html = preg_replace_callback(
 				'/<img\b[^>]*>/i',
-				function ( array $m ) use ( $excluded_classes, $lcp_skip_count ): string {
+				function ( array $m ) use ( $excluded_classes, $lcp_skip_count, $is_avatar_filter ): string {
 					$tag = $m[0];
 
 					if ( $this->has_excluded_class( $tag, $excluded_classes ) ) {
 						return $tag;
 					}
 
-					$this->image_counter++;
+					// Never let avatars, icons, tracking pixels, or small logos consume LCP hero priority.
+					if ( ! self::is_non_lcp_image( $tag, $is_avatar_filter ) ) {
+						$this->image_counter++;
 
-					// Protect above-the-fold LCP image(s): force eager + high fetchpriority.
-					if ( $this->image_counter <= $lcp_skip_count ) {
-						$tag = preg_replace( '/\sloading=["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
-						$tag = preg_replace( '/\sdecoding=["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
-						if ( false === stripos( $tag, 'fetchpriority=' ) ) {
-							$tag = preg_replace( '/<img\b/i', '<img fetchpriority="high" loading="eager" decoding="sync"', $tag, 1 ) ?? $tag;
+						// Protect above-the-fold LCP image(s): force eager + high fetchpriority.
+						if ( $this->image_counter <= $lcp_skip_count ) {
+							$tag = preg_replace( '/\s+\bloading\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
+							$tag = preg_replace( '/\s+\bdecoding\s*=\s*["\'][^"\']*["\']/i', '', $tag ) ?? $tag;
+							if ( ! preg_match( '/\bfetchpriority\s*=/i', $tag ) ) {
+								$tag = preg_replace( '/<img\b/i', '<img fetchpriority="high" loading="eager" decoding="sync"', $tag, 1 ) ?? $tag;
+							}
+							return $tag;
 						}
-						return $tag;
 					}
 
-					if ( false === stripos( $tag, 'loading=' ) ) {
+					if ( ! preg_match( '/\bloading\s*=/i', $tag ) ) {
 						$tag = preg_replace( '/<img\b/i', '<img loading="lazy"', $tag, 1 ) ?? $tag;
 					}
-					if ( false === stripos( $tag, 'decoding=' ) ) {
+					if ( ! preg_match( '/\bdecoding\s*=/i', $tag ) ) {
 						$tag = preg_replace( '/<img\b/i', '<img decoding="async"', $tag, 1 ) ?? $tag;
 					}
 
